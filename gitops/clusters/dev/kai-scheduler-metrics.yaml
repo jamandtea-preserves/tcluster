@@ -1,0 +1,28 @@
+# KAI scheduler ServiceMonitors
+# Deploys ServiceMonitors so Alloy scrapes metrics from kai-scheduler components
+#
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kai-scheduler-metrics-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: kai-scheduler-metrics
+    app.kubernetes.io/instance: kai-scheduler-metrics-dev
+    tcluster.jamandtea.net/cluster: dev
+    tcluster.jamandtea.net/component: platform
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/tcluster
+    targetRevision: main
+    path: gitops/platform/kai-scheduler-metrics
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kai-scheduler
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

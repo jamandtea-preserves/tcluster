@@ -1,0 +1,98 @@
+# KAI Scheduler Queue Hierarchy
+# Design: docs/design/014-workload-placement-labels-taints.org (supersedes 010)
+#
+# Queues map to SLA tiers, not workload types or modalities.
+# All workloads within a tier are peers competing for the same quota pool.
+#
+# Queue "priority" controls over-quota allocation ordering (higher = served first).
+# This is separate from PriorityClass "value" (which controls pod-level preemption).
+#
+# Quota budget (see docs/design/017-gpu-capacity-queue-budget.org):
+#   - critical: 10 non-preemptible GPUs (3 pools × 3 replicas + headroom).
+#     KAI enforces: non-preemptible pods (PriorityClass ≥ 100) cannot exceed quota.
+#   - standard: 12 GPU limit (cost control for training bursts on spot)
+#   - backfill: unlimited opportunistic, never preempts
+---
+apiVersion: scheduling.run.ai/v2
+kind: Queue
+metadata:
+  name: gpu
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  displayName: GPU Root
+  resources:
+    gpu:
+      quota: -1
+      limit: -1
+      overQuotaWeight: 1
+    cpu:
+      quota: -1
+      limit: -1
+      overQuotaWeight: 1
+    memory:
+      quota: -1
+      limit: -1
+      overQuotaWeight: 1
+---
+apiVersion: scheduling.run.ai/v2
+kind: Queue
+metadata:
+  name: critical
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  displayName: Critical
+  parentQueue: gpu
+  priority: 200
+  resources:
+    gpu:
+      quota: 10
+      limit: -1
+      overQuotaWeight: 1
+    cpu: { quota: -1, limit: -1, overQuotaWeight: 1 }
+    memory: { quota: -1, limit: -1, overQuotaWeight: 1 }
+---
+apiVersion: scheduling.run.ai/v2
+kind: Queue
+metadata:
+  name: standard
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  displayName: Standard
+  parentQueue: gpu
+  priority: 100
+  resources:
+    gpu:
+      quota: 0
+      limit: 12
+      overQuotaWeight: 2
+    cpu: { quota: -1, limit: -1, overQuotaWeight: 1 }
+    memory: { quota: -1, limit: -1, overQuotaWeight: 1 }
+---
+apiVersion: scheduling.run.ai/v2
+kind: Queue
+metadata:
+  name: backfill
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  displayName: Backfill
+  parentQueue: gpu
+  priority: 10
+  resources:
+    gpu:
+      quota: 0
+      limit: -1
+      overQuotaWeight: 1
+    cpu: { quota: -1, limit: -1, overQuotaWeight: 1 }
+    memory: { quota: -1, limit: -1, overQuotaWeight: 1 }

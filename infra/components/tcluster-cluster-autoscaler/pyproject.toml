@@ -1,0 +1,17 @@
+[project]
+name = "tcluster-cluster-autoscaler"
+version = "0.1.0"
+description = "Cluster Autoscaler for TCLUSTER EKS clusters - scales node groups based on pending pods"
+requires-python = ">=3.11"
+dependencies = [
+    "pulumi>=3.139.0",
+    "pulumi-kubernetes>=4.17.0",
+    "pulumi-aws>=6.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+dev-dependencies = []

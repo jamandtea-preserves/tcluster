@@ -1,0 +1,95 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "type": "datasource",
+      "pluginId": "prometheus"
+    }
+  ],
+  "title": "Inference Engines",
+  "uid": "inference-engines",
+  "tags": ["sglang", "vllm", "gpu", "inference"],
+  "panels": [
+    {
+      "title": "GPU Utilization",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_GPU_UTIL",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "title": "GPU Memory Used",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_FB_USED / DCGM_FI_DEV_FB_FREE * 100",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "title": "Batch Size (SGLang)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sglang_num_running_reqs",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "title": "KV Cache Usage",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "vllm:gpu_cache_usage_perc",
+          "legendFormat": "{{pod}} GPU"
+        },
+        {
+          "expr": "vllm:cpu_cache_usage_perc",
+          "legendFormat": "{{pod}} CPU"
+        }
+      ]
+    },
+    {
+      "title": "Request Queue Depth",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "sglang_num_queue_reqs",
+          "legendFormat": "{{pod}} (sglang)"
+        },
+        {
+          "expr": "vllm:num_requests_waiting",
+          "legendFormat": "{{pod}} (vllm)"
+        }
+      ]
+    },
+    {
+      "title": "Tokens/sec Throughput",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "rate(sglang_gen_throughput[5m])",
+          "legendFormat": "{{pod}} (sglang)"
+        },
+        {
+          "expr": "rate(vllm:generation_tokens_total[5m])",
+          "legendFormat": "{{pod}} (vllm)"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

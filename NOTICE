@@ -1,0 +1,12 @@
+tcluster
+Copyright 2026 Jam & Tea Studios, Inc.
+
+This product is released under the Apache License, Version 2.0 (see LICENSE).
+It was designed and built by J Aaron Farr and the Jam & Tea Studios engineering
+team, with Claude Code.
+
+This product includes third-party material:
+
+- gitops/platform/kserve/kserve-standalone.yaml: KServe manifests generated from
+  https://github.com/kserve/kserve (config/overlays/standalone), Copyright The
+  KServe Authors, Apache License 2.0.

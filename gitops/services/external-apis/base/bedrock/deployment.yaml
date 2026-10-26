@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aws-sigv4-proxy
+  labels:
+    app.kubernetes.io/name: bedrock
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aws-sigv4-proxy
+  template:
+    metadata:
+      labels:
+        app: aws-sigv4-proxy
+        app.kubernetes.io/name: bedrock
+    spec:
+      serviceAccountName: aws-sigv4-proxy
+      containers:
+      - name: proxy
+        image: public.ecr.aws/aws-observability/aws-sigv4-proxy:1.11.1
+        args:
+        - --name=bedrock
+        - --region=us-east-1
+        - --host=bedrock-runtime.us-east-1.amazonaws.com
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+        livenessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      nodeSelector:
+        kubernetes.io/arch: amd64

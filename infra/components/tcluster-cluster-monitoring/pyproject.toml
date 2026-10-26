@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tcluster-monitoring"
+version = "0.1.0"
+description = "Grafana Cloud monitoring component for TCLUSTER clusters"
+authors = [{name = "Jam & Tea Studios, Inc."}]
+dependencies = [
+    "pulumi>=3.139.0",
+    "pulumi-kubernetes>=4.0.0",
+    "pulumi-aws>=7.6.0",
+]
+
+[tool.uv]
+dev-dependencies = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["tcluster_monitoring.py"]

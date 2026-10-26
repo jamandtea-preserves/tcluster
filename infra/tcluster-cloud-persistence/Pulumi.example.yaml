@@ -1,0 +1,27 @@
+config:
+  # Environment settings
+  tcluster-cloud-persistence:environment: dev
+
+  # Reference to cloud stack for VPC information
+  tcluster-cloud-persistence:cloud_stack: your-org/tcluster-cloud-core/dev
+
+  # ElastiCache configuration
+  tcluster-cloud-persistence:cache:
+    enabled: true
+    cluster_name: tcluster-dev-cache
+    node_type: cache.t3.small
+
+  # RDS configuration
+  tcluster-cloud-persistence:rds:
+    enabled: true
+    cluster_name: tcluster-dev-db
+    engine_version: "17.7"
+    serverless_min_acu: 0.5
+    serverless_max_acu: 2.0
+
+  # AWS configuration
+  aws:region: us-east-1
+
+  # Pulumi configuration
+  pulumi:tags:
+    pulumi:template: tcluster-cloud-persistence

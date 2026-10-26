@@ -1,0 +1,401 @@
+# NOTE: these GPU-lifecycle templates were written for an earlier layout in which each
+# workload lived at gitops/services/<workload>/base/. Inference models now live under
+# gitops/inference/<engine>/<model>/; adapt the paths before using them. See decision 005.
+# WorkflowTemplate for scaling down GPU workloads via GitOps
+# Triggered by gpu-watchdog when workload is idle
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: gpu-scale-down
+  labels:
+    app.kubernetes.io/name: argo-workflows
+    app.kubernetes.io/component: gpu-lifecycle
+spec:
+  serviceAccountName: gpu-lifecycle
+  entrypoint: main
+  arguments:
+    parameters:
+    - name: workload
+      description: "Name of the workload to scale down (e.g., sglang-qwen35-9b)"
+    - name: reason
+      description: "Reason for scale down (e.g., idle-1h, max-runtime)"
+      default: "manual"
+  templates:
+  - name: main
+    steps:
+    - - name: git-clone-and-modify
+        template: git-modify-scale
+        arguments:
+          parameters:
+          - name: workload
+            value: "{{workflow.parameters.workload}}"
+          - name: replicas
+            value: "0"
+          - name: reason
+            value: "{{workflow.parameters.reason}}"
+    - - name: argocd-sync
+        template: trigger-argocd-sync
+        arguments:
+          parameters:
+          - name: workload
+            value: "{{workflow.parameters.workload}}"
+
+  - name: git-modify-scale
+    inputs:
+      parameters:
+      - name: workload
+      - name: replicas
+      - name: reason
+    container:
+      image: alpine/git:2.43.0
+      command: ["/bin/sh", "-c"]
+      args:
+      - |
+        set -e
+
+        WORKLOAD="{{inputs.parameters.workload}}"
+        REPLICAS="{{inputs.parameters.replicas}}"
+        REASON="{{inputs.parameters.reason}}"
+
+        echo "=== GPU Scale Operation ==="
+        echo "Workload: $WORKLOAD"
+        echo "Target replicas: $REPLICAS"
+        echo "Reason: $REASON"
+        echo ""
+
+        # Configure git
+        git config --global user.email "bot@example.com"
+        git config --global user.name "example-bot"
+        git config --global credential.helper store
+
+        # Setup credentials
+        echo "https://${GITHUB_USER}:${GITHUB_TOKEN}@github.com" > ~/.git-credentials
+
+        # Clone repo
+        echo "Cloning repository..."
+        git clone --depth 1 https://github.com/your-org/tcluster.git /tmp/repo
+        cd /tmp/repo
+
+        # Find the manifest file (InferenceService or Deployment)
+        ISVC_FILE="gitops/services/$WORKLOAD/base/inferenceservice.yaml"
+        DEPLOY_FILE="gitops/services/$WORKLOAD/base/deployment.yaml"
+
+        if [ -f "$ISVC_FILE" ]; then
+            echo "Found InferenceService at $ISVC_FILE"
+            MANIFEST_FILE="$ISVC_FILE"
+            FIELD="minReplicas"
+
+            # Check current value
+            CURRENT=$(grep -E "^\s+minReplicas:" "$MANIFEST_FILE" | head -1 | awk '{print $2}')
+            echo "Current value: $CURRENT"
+
+            if [ "$CURRENT" = "$REPLICAS" ]; then
+                echo "Already at target replicas ($REPLICAS), no change needed"
+                exit 0
+            fi
+
+            # Update the manifest
+            if [ "$REPLICAS" = "0" ]; then
+                sed -i 's/\(minReplicas:\s*\)1/\10/' "$MANIFEST_FILE"
+            else
+                sed -i 's/\(minReplicas:\s*\)0/\11/' "$MANIFEST_FILE"
+            fi
+
+        elif [ -f "$DEPLOY_FILE" ]; then
+            echo "Found Deployment at $DEPLOY_FILE"
+            MANIFEST_FILE="$DEPLOY_FILE"
+            FIELD="replicas"
+
+            # Check current value
+            CURRENT=$(grep -E "^\s+replicas:" "$MANIFEST_FILE" | head -1 | awk '{print $2}')
+            echo "Current value: $CURRENT"
+
+            if [ "$CURRENT" = "$REPLICAS" ]; then
+                echo "Already at target replicas ($REPLICAS), no change needed"
+                exit 0
+            fi
+
+            # Update the manifest
+            if [ "$REPLICAS" = "0" ]; then
+                sed -i 's/\(replicas:\s*\)1/\10/' "$MANIFEST_FILE"
+            else
+                sed -i 's/\(replicas:\s*\)0/\11/' "$MANIFEST_FILE"
+            fi
+        else
+            echo "ERROR: No InferenceService or Deployment found for $WORKLOAD"
+            echo "Expected: $ISVC_FILE or $DEPLOY_FILE"
+            exit 1
+        fi
+
+        # Verify change was made
+        echo ""
+        echo "Updated manifest:"
+        grep -E "(minReplicas|replicas):" "$MANIFEST_FILE" | head -1
+
+        # Commit and push
+        echo ""
+        echo "Committing and pushing..."
+        git add "$MANIFEST_FILE"
+
+        if [ "$REPLICAS" = "0" ]; then
+            DIRECTION="down"
+        else
+            DIRECTION="up"
+        fi
+
+        git commit -m "ops(gpu-lifecycle): scale $DIRECTION $WORKLOAD ($REASON)
+
+        Automated by Argo Workflows gpu-scale-$DIRECTION template.
+        Workflow: {{workflow.name}}"
+
+        git push origin main
+
+        echo ""
+        echo "=== Git commit pushed successfully ==="
+      env:
+      - name: GITHUB_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: github-credentials
+            key: GITHUB_TOKEN
+      - name: GITHUB_USER
+        valueFrom:
+          secretKeyRef:
+            name: github-credentials
+            key: GITHUB_USER
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+
+  - name: trigger-argocd-sync
+    inputs:
+      parameters:
+      - name: workload
+    container:
+      image: bitnami/kubectl:1.34
+      command: ["/bin/sh", "-c"]
+      args:
+      - |
+        set -e
+
+        WORKLOAD="{{inputs.parameters.workload}}"
+        APP_NAME="${WORKLOAD}-dev"
+
+        echo "Triggering ArgoCD sync for $APP_NAME..."
+
+        # Add refresh annotation to trigger sync
+        kubectl annotate application "$APP_NAME" -n argocd \
+            argocd.argoproj.io/refresh=hard --overwrite || \
+            echo "Could not trigger sync (app may not exist yet)"
+
+        echo "Sync triggered. ArgoCD will reconcile within 3 minutes."
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+
+---
+# WorkflowTemplate for scaling up GPU workloads via GitOps
+# Triggered by developers via justfile or argo CLI
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: gpu-scale-up
+  labels:
+    app.kubernetes.io/name: argo-workflows
+    app.kubernetes.io/component: gpu-lifecycle
+spec:
+  serviceAccountName: gpu-lifecycle
+  entrypoint: main
+  arguments:
+    parameters:
+    - name: workload
+      description: "Name of the workload to scale up (e.g., sglang-qwen35-9b)"
+  templates:
+  - name: main
+    steps:
+    - - name: git-clone-and-modify
+        template: git-modify-scale
+        arguments:
+          parameters:
+          - name: workload
+            value: "{{workflow.parameters.workload}}"
+          - name: replicas
+            value: "1"
+          - name: reason
+            value: "manual"
+    - - name: argocd-sync
+        template: trigger-argocd-sync
+        arguments:
+          parameters:
+          - name: workload
+            value: "{{workflow.parameters.workload}}"
+
+  # Reuse templates from gpu-scale-down (they're identical)
+  - name: git-modify-scale
+    inputs:
+      parameters:
+      - name: workload
+      - name: replicas
+      - name: reason
+    container:
+      image: alpine/git:2.43.0
+      command: ["/bin/sh", "-c"]
+      args:
+      - |
+        set -e
+
+        WORKLOAD="{{inputs.parameters.workload}}"
+        REPLICAS="{{inputs.parameters.replicas}}"
+        REASON="{{inputs.parameters.reason}}"
+
+        echo "=== GPU Scale Operation ==="
+        echo "Workload: $WORKLOAD"
+        echo "Target replicas: $REPLICAS"
+        echo "Reason: $REASON"
+        echo ""
+
+        # Configure git
+        git config --global user.email "bot@example.com"
+        git config --global user.name "example-bot"
+        git config --global credential.helper store
+
+        # Setup credentials
+        echo "https://${GITHUB_USER}:${GITHUB_TOKEN}@github.com" > ~/.git-credentials
+
+        # Clone repo
+        echo "Cloning repository..."
+        git clone --depth 1 https://github.com/your-org/tcluster.git /tmp/repo
+        cd /tmp/repo
+
+        # Find the manifest file (InferenceService or Deployment)
+        ISVC_FILE="gitops/services/$WORKLOAD/base/inferenceservice.yaml"
+        DEPLOY_FILE="gitops/services/$WORKLOAD/base/deployment.yaml"
+
+        if [ -f "$ISVC_FILE" ]; then
+            echo "Found InferenceService at $ISVC_FILE"
+            MANIFEST_FILE="$ISVC_FILE"
+            FIELD="minReplicas"
+
+            # Check current value
+            CURRENT=$(grep -E "^\s+minReplicas:" "$MANIFEST_FILE" | head -1 | awk '{print $2}')
+            echo "Current value: $CURRENT"
+
+            if [ "$CURRENT" = "$REPLICAS" ]; then
+                echo "Already at target replicas ($REPLICAS), no change needed"
+                exit 0
+            fi
+
+            # Update the manifest
+            if [ "$REPLICAS" = "0" ]; then
+                sed -i 's/\(minReplicas:\s*\)1/\10/' "$MANIFEST_FILE"
+            else
+                sed -i 's/\(minReplicas:\s*\)0/\11/' "$MANIFEST_FILE"
+            fi
+
+        elif [ -f "$DEPLOY_FILE" ]; then
+            echo "Found Deployment at $DEPLOY_FILE"
+            MANIFEST_FILE="$DEPLOY_FILE"
+            FIELD="replicas"
+
+            # Check current value
+            CURRENT=$(grep -E "^\s+replicas:" "$MANIFEST_FILE" | head -1 | awk '{print $2}')
+            echo "Current value: $CURRENT"
+
+            if [ "$CURRENT" = "$REPLICAS" ]; then
+                echo "Already at target replicas ($REPLICAS), no change needed"
+                exit 0
+            fi
+
+            # Update the manifest
+            if [ "$REPLICAS" = "0" ]; then
+                sed -i 's/\(replicas:\s*\)1/\10/' "$MANIFEST_FILE"
+            else
+                sed -i 's/\(replicas:\s*\)0/\11/' "$MANIFEST_FILE"
+            fi
+        else
+            echo "ERROR: No InferenceService or Deployment found for $WORKLOAD"
+            echo "Expected: $ISVC_FILE or $DEPLOY_FILE"
+            exit 1
+        fi
+
+        # Verify change was made
+        echo ""
+        echo "Updated manifest:"
+        grep -E "(minReplicas|replicas):" "$MANIFEST_FILE" | head -1
+
+        # Commit and push
+        echo ""
+        echo "Committing and pushing..."
+        git add "$MANIFEST_FILE"
+
+        if [ "$REPLICAS" = "0" ]; then
+            DIRECTION="down"
+        else
+            DIRECTION="up"
+        fi
+
+        git commit -m "ops(gpu-lifecycle): scale $DIRECTION $WORKLOAD ($REASON)
+
+        Automated by Argo Workflows gpu-scale-$DIRECTION template.
+        Workflow: {{workflow.name}}"
+
+        git push origin main
+
+        echo ""
+        echo "=== Git commit pushed successfully ==="
+      env:
+      - name: GITHUB_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: github-credentials
+            key: GITHUB_TOKEN
+      - name: GITHUB_USER
+        valueFrom:
+          secretKeyRef:
+            name: github-credentials
+            key: GITHUB_USER
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+
+  - name: trigger-argocd-sync
+    inputs:
+      parameters:
+      - name: workload
+    container:
+      image: bitnami/kubectl:1.34
+      command: ["/bin/sh", "-c"]
+      args:
+      - |
+        set -e
+
+        WORKLOAD="{{inputs.parameters.workload}}"
+        APP_NAME="${WORKLOAD}-dev"
+
+        echo "Triggering ArgoCD sync for $APP_NAME..."
+
+        # Add refresh annotation to trigger sync
+        kubectl annotate application "$APP_NAME" -n argocd \
+            argocd.argoproj.io/refresh=hard --overwrite || \
+            echo "Could not trigger sync (app may not exist yet)"
+
+        echo "Sync triggered. ArgoCD will reconcile within 3 minutes."
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

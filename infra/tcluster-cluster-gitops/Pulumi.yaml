@@ -1,0 +1,6 @@
+name: tcluster-cluster-gitops
+description: TCLUSTER Cluster GitOps Platform Assembly
+runtime:
+  name: python
+  options:
+    toolchain: uv

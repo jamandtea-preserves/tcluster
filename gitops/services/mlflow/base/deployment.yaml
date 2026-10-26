@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  labels:
+    app.kubernetes.io/name: mlflow
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mlflow
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mlflow
+      annotations:
+        k8s.grafana.com/scrape: "true"
+        k8s.grafana.com/metrics.portNumber: "5000"
+        k8s.grafana.com/metrics.path: /metrics
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      serviceAccountName: mlflow
+      containers:
+      - name: mlflow
+        image: ghcr.io/mlflow/mlflow:v3.10.1-full
+        command: ["mlflow", "server"]
+        args:
+        - --host=0.0.0.0
+        - --port=5000
+        - --backend-store-uri=$(DATABASE_URL)
+        - --artifacts-destination=s3://example-tcluster-mlflow-artifacts
+        - --serve-artifacts
+        - --allowed-hosts=mlflow-dev-tcluster,mlflow.mlflow.svc,mlflow.mlflow.svc:5000,localhost
+        ports:
+        - containerPort: 5000
+          name: http
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: mlflow-db
+              key: database-url
+        - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+          value: http://alloy-otlp-receiver.grafana.svc:4318/v1/traces
+        - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_SERVICE_NAME
+          value: mlflow
+        - name: MLFLOW_EXPOSE_PROMETHEUS
+          value: /tmp/prometheus
+        - name: MLFLOW_SERVER_CORS_ALLOWED_ORIGINS
+          value: http://mlflow-dev-tcluster
+        resources:
+          requests:
+            cpu: 250m
+            memory: 1Gi
+          limits:
+            cpu: "2"
+            # Bumped from 2Gi on 2026-04-13 after LoRA training artifact
+            # uploads started failing with RemoteDisconnected on 295MB
+            # safetensors POSTs to /api/2.0/mlflow-artifacts/. MLflow's
+            # --serve-artifacts proxy buffers bodies to memory before
+            # forwarding to S3; 2Gi was too tight. Proper fix tracked as
+            # follow-up: trainer skips the proxy and uploads directly
+            # to s3://example-tcluster-mlflow-artifacts via its
+            # existing IRSA credentials.
+            memory: 8Gi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 15
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10

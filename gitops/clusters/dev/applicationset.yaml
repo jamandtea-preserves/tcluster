@@ -1,0 +1,68 @@
+# Dev Cluster ApplicationSet
+# Auto-discovers and deploys services that have overlays/dev/ directories
+#
+# To deploy a service to dev:
+#   1. Create services/{name}/base/ with Kustomize manifests
+#   2. Create services/{name}/overlays/dev/ with dev-specific config
+#   3. Commit and push - ArgoCD auto-deploys
+#
+# To remove a service from dev:
+#   1. Delete services/{name}/overlays/dev/
+#   2. Commit and push - ArgoCD auto-removes
+#
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: dev-services
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: dev-services
+    app.kubernetes.io/component: applicationset
+    tcluster.jamandtea.net/cluster: dev
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+  - git:
+      repoURL: https://github.com/your-org/tcluster
+      revision: main
+      directories:
+      - path: gitops/services/*/overlays/dev
+      values:
+        # Extract service name from path: gitops/services/{service}/overlays/dev
+        # Using Go template to split path and get index 2
+        service: '{{ index (splitList "/" .path.path) 2 }}'
+  template:
+    metadata:
+      name: '{{.values.service}}-dev'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/name: '{{.values.service}}'
+        app.kubernetes.io/instance: '{{.values.service}}-dev'
+        tcluster.jamandtea.net/cluster: dev
+        tcluster.jamandtea.net/service: '{{.values.service}}'
+      finalizers:
+      - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/your-org/tcluster
+        targetRevision: main
+        path: '{{.path.path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.values.service}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+        - CreateNamespace=true
+        - PrunePropagationPolicy=foreground
+        - PruneLast=true
+        retry:
+          limit: 3
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 1m

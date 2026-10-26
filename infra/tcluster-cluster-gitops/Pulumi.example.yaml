@@ -1,0 +1,16 @@
+config:
+  tcluster-cluster-gitops:environment: dev
+  tcluster-cluster-gitops:cluster_name: tcluster-dev-cluster
+  tcluster-cluster-gitops:cluster_stack: your-org/tcluster-cluster-core/dev
+  tcluster-cluster-gitops:domain: example.com
+  tcluster-cluster-gitops:repo_url: https://github.com/your-org/tcluster
+  tcluster-cluster-gitops:repo_path: gitops
+  tcluster-cluster-gitops:repo_branch: main
+  tcluster-cluster-gitops:github_org_url: https://github.com/your-org
+  tcluster-cluster-gitops:github_user: your-bot-user
+  # Secrets: set these yourself, e.g.
+  #   pulumi config set --secret argocd_admin_password <bcrypt-hash>
+  #   pulumi config set --secret github_token <token with repo read access>
+  # or supply them from a Pulumi ESC environment (see docs/pulumi.md).
+environment:
+  - tcluster/default   # your ESC environment; see docs/pulumi.md

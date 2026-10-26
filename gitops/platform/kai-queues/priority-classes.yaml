@@ -1,0 +1,44 @@
+# KAI Scheduler Priority Classes
+# Design: docs/design/014-workload-placement-labels-taints.org (supersedes 010)
+#
+# KAI's built-in boundary: PriorityClass value < 100 = preemptible, >= 100 = non-preemptible.
+# Preemption cascade: critical (125) > standard (75) > backfill (-100, never preempts)
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: critical
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+value: 125
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Critical GPU workloads. Non-preemptible (KAI >= 100 semantics). Production pool pods, prod inference, prod training."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: standard
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+value: 75
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Standard GPU workloads. Preemptible by critical (KAI < 100). Dev UIs, regular inference, LoRA training."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: backfill
+  labels:
+    app.kubernetes.io/name: kai-queues
+    app.kubernetes.io/part-of: kai-scheduler
+    tcluster.jamandtea.net/managed-by: gitops
+value: -100
+globalDefault: false
+preemptionPolicy: Never
+description: "Opportunistic GPU workloads + CPU-on-GPU-node squatting. Lowest priority, never preempts."

@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bifrost
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bifrost
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      serviceAccountName: bifrost
+      initContainers:
+      - name: generate-config
+        image: busybox:1.37
+        command: ["sh", "/scripts/generate-config.sh"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: bifrost-db
+              key: database-url
+        volumeMounts:
+        - name: config-scripts
+          mountPath: /scripts
+          readOnly: true
+        - name: config-data
+          mountPath: /app/data
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 32Mi
+      containers:
+      - name: bifrost
+        image: maximhq/bifrost:v1.4.14
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: AWS_DEFAULT_REGION
+          value: us-east-1
+        - name: AWS_REGION
+          value: us-east-1
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        volumeMounts:
+        - name: config-data
+          mountPath: /app/data
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          failureThreshold: 5
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: config-scripts
+        configMap:
+          name: bifrost-config
+          defaultMode: 0755
+      - name: config-data
+        emptyDir: {}

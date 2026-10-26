@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Namespace is set by ArgoCD ApplicationSet (CreateNamespace=true)
+
+resources:
+- external-secret.yaml
+- ghcr-pull-secret.yaml
+- serviceaccount.yaml
+- clusterrole.yaml
+- clusterrolebinding.yaml
+- workflow-templates.yaml
+- tailscale-service.yaml
+
+# Metadata labels only (not injected into selectors)
+# The Tailscale service targets a Helm-managed pod that won't have these labels
+labels:
+- pairs:
+    app.kubernetes.io/part-of: argo-workflows
+    tcluster.jamandtea.net/managed-by: gitops
+  includeSelectors: false

@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+  labels:
+    app.kubernetes.io/name: homepage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: homepage
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: homepage
+    spec:
+      # A static portal needs no Kubernetes API permissions or service-account token.
+      automountServiceAccountToken: false
+      containers:
+      - name: homepage
+        image: ghcr.io/gethomepage/homepage:v1.11.0
+        ports:
+        - containerPort: 3000
+          name: http
+        env:
+        - name: MY_POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: HOMEPAGE_ALLOWED_HOSTS
+          value: "$(MY_POD_IP):3000,tcluster"
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /api/healthcheck
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /api/healthcheck
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: config
+          mountPath: /app/config/settings.yaml
+          subPath: settings.yaml
+          readOnly: true
+        - name: config
+          mountPath: /app/config/bookmarks.yaml
+          subPath: bookmarks.yaml
+          readOnly: true
+        - name: config
+          mountPath: /app/config/services.yaml
+          subPath: services.yaml
+          readOnly: true
+        - name: config
+          mountPath: /app/config/widgets.yaml
+          subPath: widgets.yaml
+          readOnly: true
+        - name: config
+          mountPath: /app/config/kubernetes.yaml
+          subPath: kubernetes.yaml
+          readOnly: true
+        - name: config
+          mountPath: /app/config/docker.yaml
+          subPath: docker.yaml
+          readOnly: true
+        - name: config
+          mountPath: /app/config/custom.css
+          subPath: custom.css
+          readOnly: true
+        - name: config
+          mountPath: /app/config/custom.js
+          subPath: custom.js
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: homepage-config

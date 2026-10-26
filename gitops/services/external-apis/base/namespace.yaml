@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-apis
+  labels:
+    app.kubernetes.io/name: external-apis
+    tcluster.jamandtea.net/purpose: external-api-gateway

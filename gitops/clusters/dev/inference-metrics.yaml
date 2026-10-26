@@ -1,0 +1,31 @@
+# Inference Metrics Application
+# Deploys ServiceMonitors for SGLang and vLLM inference engines
+#
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inference-metrics-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: inference-metrics
+    app.kubernetes.io/instance: inference-metrics-dev
+    tcluster.jamandtea.net/cluster: dev
+    tcluster.jamandtea.net/component: platform
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/tcluster
+    targetRevision: main
+    path: gitops/platform/inference-metrics
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kserve
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+      - PrunePropagationPolicy=foreground

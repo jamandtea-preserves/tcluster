@@ -1,0 +1,288 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "type": "datasource",
+      "pluginId": "prometheus"
+    }
+  ],
+  "title": "tcluster GPU",
+  "uid": "tcluster-gpu",
+  "tags": ["tcluster", "gpu", "dcgm", "utilization"],
+  "panels": [
+    {
+      "title": "Active GPUs",
+      "description": "GPUs doing real work right now (graphics engine active > 5%). Counts idle GPUs as zero even if a pod is holding them.",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "count(DCGM_FI_PROF_GR_ENGINE_ACTIVE{cluster=\"tcluster-dev-cluster\"} > 0.05) or vector(0)",
+          "legendFormat": "active"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      }
+    },
+    {
+      "title": "Cluster Avg GPU Utilization",
+      "description": "Fleet-wide mean of DCGM_FI_PROF_GR_ENGINE_ACTIVE. Low numbers when most GPUs are idle even if a few are pegged.",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "avg(DCGM_FI_PROF_GR_ENGINE_ACTIVE{cluster=\"tcluster-dev-cluster\"}) * 100"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 10 },
+              { "color": "yellow", "value": 70 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "title": "Total VRAM Used",
+      "description": "Sum of framebuffer used across all GPUs in the cluster.",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(DCGM_FI_DEV_FB_USED{cluster=\"tcluster-dev-cluster\"}) * 1024 * 1024"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1
+        }
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      }
+    },
+    {
+      "title": "Total Power Draw",
+      "description": "Sum of DCGM_FI_DEV_POWER_USAGE across all GPUs.",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(DCGM_FI_DEV_POWER_USAGE{cluster=\"tcluster-dev-cluster\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 0
+        }
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      }
+    },
+    {
+      "title": "Graphics Engine Active by Workload Pod",
+      "description": "DCGM_FI_PROF_GR_ENGINE_ACTIVE, averaged across GPUs held by a single workload pod. Pods without a workload attribution (exported_pod empty) are excluded.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "expr": "avg by (exported_namespace, exported_pod) (DCGM_FI_PROF_GR_ENGINE_ACTIVE{cluster=\"tcluster-dev-cluster\", exported_pod!=\"\"}) * 100",
+          "legendFormat": "{{exported_namespace}}/{{exported_pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        }
+      }
+    },
+    {
+      "title": "Tensor Core Active by Workload Pod",
+      "description": "DCGM_FI_PROF_PIPE_TENSOR_ACTIVE, averaged across GPUs held by a single workload pod. Training runs typically show 30–90% here while idle serving is near zero.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        {
+          "expr": "avg by (exported_namespace, exported_pod) (DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{cluster=\"tcluster-dev-cluster\", exported_pod!=\"\"}) * 100",
+          "legendFormat": "{{exported_namespace}}/{{exported_pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        }
+      }
+    },
+    {
+      "title": "VRAM Used per GPU",
+      "description": "DCGM_FI_DEV_FB_USED per physical GPU, broken down by node and GPU index. Helps spot unbalanced workloads or memory leaks.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_FB_USED{cluster=\"tcluster-dev-cluster\"} * 1024 * 1024",
+          "legendFormat": "{{Hostname}} gpu{{gpu}} ({{modelName}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      }
+    },
+    {
+      "title": "Power Draw per GPU",
+      "description": "DCGM_FI_DEV_POWER_USAGE per physical GPU. Idle A100s sit around 40–50W, H100s around 70W. Loaded GPUs can hit 400–700W.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_POWER_USAGE{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{Hostname}} gpu{{gpu}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt"
+        }
+      }
+    },
+    {
+      "title": "GPU Temperature",
+      "description": "DCGM_FI_DEV_GPU_TEMP per GPU. Thermal throttling thresholds are typically ~83°C on A100 and ~84°C on H100.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_GPU_TEMP{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{Hostname}} gpu{{gpu}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 40 },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 83 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "SM Clock per GPU",
+      "description": "DCGM_FI_DEV_SM_CLOCK reports the streaming-multiprocessor clock in MHz. Drops on loaded GPUs can indicate thermal throttle.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_DEV_SM_CLOCK{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{Hostname}} gpu{{gpu}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rotmhz"
+        }
+      }
+    },
+    {
+      "title": "PCIe Throughput per GPU",
+      "description": "DCGM_FI_PROF_PCIE_{TX,RX}_BYTES — instantaneous PCIe traffic per GPU. Useful for data-loader bottleneck hunting and NVLink-vs-PCIe checks.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 28 },
+      "targets": [
+        {
+          "expr": "DCGM_FI_PROF_PCIE_TX_BYTES{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{Hostname}} gpu{{gpu}} TX"
+        },
+        {
+          "expr": "DCGM_FI_PROF_PCIE_RX_BYTES{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{Hostname}} gpu{{gpu}} RX"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        }
+      }
+    },
+    {
+      "title": "Queue GPU Usage by KAI Queue",
+      "description": "GPU usage per KAI scheduler queue (critical = pool pods, standard = training, backfill = opportunistic). Complements the per-pod DCGM view above with a queue-level ownership view.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 36 },
+      "targets": [
+        {
+          "expr": "kai_queue_allocated_gpus{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{queue_name}} allocated"
+        },
+        {
+          "expr": "kai_queue_fair_share_gpu{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{queue_name}} fair share"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "fillOpacity": 20,
+            "stacking": { "mode": "none" }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": ".*fair share" },
+            "properties": [
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } },
+              { "id": "custom.fillOpacity", "value": 0 }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

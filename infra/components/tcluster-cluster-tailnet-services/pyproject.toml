@@ -1,0 +1,15 @@
+[project]
+name = "tcluster-cluster-tailnet-services"
+version = "0.1.0"
+description = "TCLUSTER Cluster Tailnet Services - Exposes foundational platform services to Tailscale network"
+dependencies = [
+    "pulumi>=3.0.0,<4.0.0",
+    "pulumi-kubernetes>=4.0.0,<5.0.0",
+]
+
+[tool.uv]
+package = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

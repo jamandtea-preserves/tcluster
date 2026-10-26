@@ -1,0 +1,22 @@
+# KAI scheduler metrics — scheduling latency, preemption attempts, queue
+# fair-share and usage gauges, podgroup scheduling counters.
+# Source: github.com/kai-scheduler/KAI-scheduler/docs/metrics/service-monitors.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kai-scheduler
+  namespace: kai-scheduler
+  labels:
+    app.kubernetes.io/part-of: kai-scheduler-metrics
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  jobLabel: kai-scheduler
+  namespaceSelector:
+    matchNames:
+      - kai-scheduler
+  selector:
+    matchLabels:
+      app: kai-scheduler-default
+  endpoints:
+    - port: http-metrics
+      interval: 30s

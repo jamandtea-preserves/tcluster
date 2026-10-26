@@ -1,0 +1,6 @@
+name: tcluster-cloud-persistence
+description: TCLUSTER Cloud Persistence Infrastructure
+runtime:
+  name: python
+  options:
+    toolchain: uv

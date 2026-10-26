@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools-scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tcluster-cloud-elasticache"
+version = "1.0.0"
+description = "TCLUSTER Cloud ElastiCache Component"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "pulumi>=3.139.0,<4.0.0",
+    "pulumi-aws>=6.0.2,<8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tcluster_cloud_elasticache*"]
+
+[tool.uv]
+dev-dependencies = []

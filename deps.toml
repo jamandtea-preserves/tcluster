@@ -1,0 +1,33 @@
+# deps.toml
+# tcluster project dependencies
+
+# Include baseline bundle for modern CLI tools
+[bundles]
+include = ["baseline"]
+
+# Project-specific tools
+[tools]
+timg = "*"
+# Language runtimes
+python = "3.12"
+go = "1.26"
+uv = "*"                      # Fast Python package manager
+
+# Infrastructure as Code
+pulumi-bin = "*"              # Full Pulumi with language plugins
+pulumi-esc = "*"              # Secrets management
+
+# AWS
+awscli2 = "*"
+aws-iam-authenticator = "*"
+
+# Kubernetes
+kubectl = "*"
+kubernetes-helm = "*"
+kustomize = "*"
+argocd = "*"
+argo-workflows = "*"                    # Argo Workflows CLI
+
+# Networking
+tailscale = "*"
+dnsutils = "*"

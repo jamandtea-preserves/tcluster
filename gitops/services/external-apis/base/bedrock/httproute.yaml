@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bedrock
+  labels:
+    app.kubernetes.io/name: bedrock
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: bedrock.dev.example.com
+spec:
+  parentRefs:
+  - name: tcluster-gateway
+    namespace: envoy-gateway-system
+    sectionName: https
+  hostnames:
+  - bedrock.dev.example.com
+  rules:
+  - backendRefs:
+    - name: aws-sigv4-proxy
+      port: 8080

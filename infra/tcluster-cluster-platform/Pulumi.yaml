@@ -1,0 +1,13 @@
+name: tcluster-cluster-platform
+description: Platform Services for TCLUSTER Cluster (Networking + Monitoring)
+runtime:
+  name: python
+  options:
+    toolchain: uv
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: aws-python
+packages:
+  tcluster-cluster-networking: ../components/tcluster-cluster-networking@1.0.0
+  tcluster-cluster-monitoring: ../components/tcluster-cluster-monitoring@1.0.0

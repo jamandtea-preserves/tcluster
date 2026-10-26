@@ -1,0 +1,19 @@
+# Example MagicDNS names from this release. Replace them for your own tailnet.
+# No customer inventory, external account links, tokens, API widgets or discovery.
+- AI and experiments:
+  - Bifrost:
+      href: http://bifrost-dev-tcluster
+      description: LLM gateway and administrative dashboard
+  - Phoenix:
+      href: http://phoenix-dev-tcluster
+      description: Optional tracing example; configure your own trace export
+  - MLflow:
+      href: http://mlflow-dev-tcluster
+      description: Experiment tracking
+- Platform:
+  - ArgoCD:
+      href: http://argocd-admin-dev-tcluster
+      description: GitOps administration
+  - Argo Workflows:
+      href: http://argo-workflows-dev-tcluster
+      description: Batch and training jobs

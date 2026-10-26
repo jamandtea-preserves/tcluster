@@ -1,0 +1,67 @@
+# Inference Services ApplicationSet
+# Auto-discovers and deploys inference models from gitops/inference/{engine}/{model}/
+#
+# To deploy a new model:
+#   1. Create gitops/inference/{engine}/{model}/kustomization.yaml with patches
+#   2. Commit and push - ArgoCD auto-discovers and deploys
+#
+# To remove a model:
+#   1. Delete the gitops/inference/{engine}/{model}/ directory
+#   2. Commit and push - ArgoCD auto-removes
+#
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: inference-services
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: inference-services
+    app.kubernetes.io/component: applicationset
+    tcluster.jamandtea.net/cluster: dev
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+  - git:
+      repoURL: https://github.com/your-org/tcluster
+      revision: main
+      directories:
+      - path: gitops/inference/*/*
+      - path: gitops/inference/*/base
+        exclude: true
+  template:
+    metadata:
+      name: '{{ index (splitList "/" .path.path) 2 }}-{{ index (splitList "/" .path.path) 3 }}-dev'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/name: '{{ index (splitList "/" .path.path) 2 }}-{{ index (splitList "/" .path.path) 3 }}'
+        app.kubernetes.io/instance: '{{ index (splitList "/" .path.path) 2 }}-{{ index (splitList "/" .path.path) 3 }}-dev'
+        tcluster.jamandtea.net/cluster: dev
+        tcluster.jamandtea.net/component: inference
+        tcluster.jamandtea.net/inference-engine: '{{ index (splitList "/" .path.path) 2 }}'
+        tcluster.jamandtea.net/model: '{{ index (splitList "/" .path.path) 3 }}'
+      finalizers:
+      - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/your-org/tcluster
+        targetRevision: main
+        path: '{{.path.path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: kserve
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+        - CreateNamespace=true
+        - PrunePropagationPolicy=foreground
+        - PruneLast=true
+        retry:
+          limit: 3
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 1m

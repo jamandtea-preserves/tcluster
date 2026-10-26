@@ -1,0 +1,156 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "type": "datasource",
+      "pluginId": "prometheus"
+    }
+  ],
+  "title": "GenAI Overview",
+  "uid": "genai-overview",
+  "tags": ["gen-ai", "overview"],
+  "description": "Unified view across all GenAI proxies (LiteLLM + Bifrost) using OTel GenAI semconv metrics. See design doc 011.",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "title": "Request Rate by Model",
+      "description": "Requests/sec across all GenAI proxies, unified on gen_ai_client_operation_duration_seconds.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(gen_ai_client_operation_duration_seconds_count[5m])) by (gen_ai_request_model)",
+          "legendFormat": "{{gen_ai_request_model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Request Latency P50/P95/P99",
+      "description": "End-to-end operation duration across all GenAI proxies.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_client_operation_duration_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p50 {{gen_ai_request_model}}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_client_operation_duration_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p95 {{gen_ai_request_model}}"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(gen_ai_client_operation_duration_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p99 {{gen_ai_request_model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "title": "Token Usage by Model",
+      "description": "Input and output token rate. Currently LiteLLM only — Bifrost token counters can't be type-converted to match the spec Histogram.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(gen_ai_client_token_usage_sum{gen_ai_token_type=\"output\"}[5m])) by (gen_ai_request_model)",
+          "legendFormat": "{{gen_ai_request_model}} output"
+        },
+        {
+          "expr": "sum(rate(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"}[5m])) by (gen_ai_request_model)",
+          "legendFormat": "{{gen_ai_request_model}} input"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "tok/s"
+        }
+      }
+    },
+    {
+      "title": "Time to First Token P50/P95",
+      "description": "TTFT from both proxies. LiteLLM emits gen_ai_client_response_*, Bifrost is normalized to gen_ai_server_*.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_client_response_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p50 {{gen_ai_request_model}} (litellm)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_client_response_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p95 {{gen_ai_request_model}} (litellm)"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_server_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p50 {{gen_ai_request_model}} (bifrost)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_server_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p95 {{gen_ai_request_model}} (bifrost)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "title": "Time per Output Token P50/P95",
+      "description": "Inter-token latency from both proxies.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_client_response_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p50 {{gen_ai_request_model}} (litellm)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_client_response_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p95 {{gen_ai_request_model}} (litellm)"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_server_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p50 {{gen_ai_request_model}} (bifrost)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_server_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
+          "legendFormat": "p95 {{gen_ai_request_model}} (bifrost)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "title": "Request Rate by Provider",
+      "description": "Requests/sec grouped by GenAI provider (bedrock, openai, etc.) across all proxies.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(rate(gen_ai_client_operation_duration_seconds_count[5m])) by (gen_ai_provider_name)",
+          "legendFormat": "{{gen_ai_provider_name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    }
+  ]
+}

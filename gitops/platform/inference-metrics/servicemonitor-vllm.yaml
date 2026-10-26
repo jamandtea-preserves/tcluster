@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: vllm-inference
+  namespace: kserve
+  labels:
+    app.kubernetes.io/part-of: inference-metrics
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  selector:
+    matchLabels:
+      tcluster.jamandtea.net/inference-engine: vllm
+  namespaceSelector:
+    matchNames:
+      - kserve
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

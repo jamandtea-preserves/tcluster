@@ -1,0 +1,38 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gpu-lifecycle
+  labels:
+    app.kubernetes.io/name: argo-workflows
+    app.kubernetes.io/component: gpu-lifecycle
+rules:
+# Read deployments and inferenceservices to check current state
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list"]
+- apiGroups: ["serving.kserve.io"]
+  resources: ["inferenceservices"]
+  verbs: ["get", "list"]
+# Trigger ArgoCD sync after git push
+- apiGroups: ["argoproj.io"]
+  resources: ["applications"]
+  verbs: ["get", "patch"]
+# Create and manage workflows
+- apiGroups: ["argoproj.io"]
+  resources: ["workflows"]
+  verbs: ["create", "get", "list", "watch", "delete"]
+- apiGroups: ["argoproj.io"]
+  resources: ["workflowtemplates"]
+  verbs: ["get", "list"]
+# Required for workflow task result reporting
+- apiGroups: ["argoproj.io"]
+  resources: ["workflowtaskresults"]
+  verbs: ["create", "patch"]
+# Read pods to check for readiness
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+# Required for emissary executor to read pod logs
+- apiGroups: [""]
+  resources: ["pods/log"]
+  verbs: ["get", "watch"]

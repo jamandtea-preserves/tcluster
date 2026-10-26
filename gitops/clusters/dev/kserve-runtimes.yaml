@@ -1,0 +1,32 @@
+# KServe Runtimes Application
+# Deploys ClusterServingRuntimes for inference workloads
+#
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kserve-runtimes-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: kserve-runtimes
+    app.kubernetes.io/instance: kserve-runtimes-dev
+    tcluster.jamandtea.net/cluster: dev
+    tcluster.jamandtea.net/component: platform
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/tcluster
+    targetRevision: main
+    path: gitops/platform/kserve-runtimes
+  destination:
+    server: https://kubernetes.default.svc
+    # ClusterServingRuntimes are cluster-scoped, but we need a namespace for the app
+    namespace: kserve
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground

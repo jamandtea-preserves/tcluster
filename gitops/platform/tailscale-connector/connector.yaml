@@ -1,0 +1,24 @@
+# Tailscale Exit Node Connector
+# Provides a US-based exit node for tailnet users who need US IP egress
+#
+# Usage:
+#   1. Open Tailscale menu on your device
+#   2. Select Exit Node -> tcluster-us-exit
+#   3. Traffic now routes through AWS us-east-1
+#   4. Select Exit Node -> None when done
+#
+# Requires ACL update:
+#   "autoApprovers": { "exitNode": ["tag:k8s-exit"] }
+#
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: us-exit-node
+  labels:
+    app.kubernetes.io/name: tailscale-connector
+    tcluster.jamandtea.net/component: platform
+spec:
+  hostname: tcluster-us-exit
+  exitNode: true
+  tags:
+    - tag:k8s-exit

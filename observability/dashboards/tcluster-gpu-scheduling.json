@@ -1,0 +1,377 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "type": "datasource",
+      "pluginId": "prometheus"
+    }
+  ],
+  "title": "tcluster GPU Scheduling",
+  "uid": "tcluster-gpu-scheduling",
+  "tags": [
+    "tcluster",
+    "gpu",
+    "scheduling",
+    "kai",
+    "k8s"
+  ],
+  "panels": [
+    {
+      "title": "Pending GPU Pods",
+      "description": "Count of Pending pods that have requested at least one nvidia.com/gpu. Nonzero means something is stuck waiting for a GPU slot.",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "count((kube_pod_status_phase{cluster=\"tcluster-dev-cluster\", phase=\"Pending\"} == 1) and on(namespace, pod) (kube_pod_container_resource_requests{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"} > 0)) or vector(0)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "title": "GPUs Requested",
+      "description": "Total nvidia.com/gpu resources requested by Running pods cluster-wide.",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(kube_pod_container_resource_requests{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"} and on(namespace, pod) (kube_pod_status_phase{cluster=\"tcluster-dev-cluster\", phase=\"Running\"} == 1))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      }
+    },
+    {
+      "title": "GPUs Allocatable",
+      "description": "Total nvidia.com/gpu capacity across all GPU nodes in the cluster.",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(kube_node_status_capacity{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "title": "GPU Allocation by Node and Pod",
+      "description": "The headline view: which Running pod holds how many GPUs on which node. Joins kube_pod_container_resource_requests with kube_pod_info (for node) and filters to Running pods.",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "sum by (node, namespace, pod) ((kube_pod_container_resource_requests{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"} * on(namespace, pod) group_left(node) kube_pod_info{cluster=\"tcluster-dev-cluster\"}) and on(namespace, pod) (kube_pod_status_phase{cluster=\"tcluster-dev-cluster\", phase=\"Running\"} == 1))",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "node": "Node",
+              "namespace": "Namespace",
+              "pod": "Pod",
+              "Value": "GPUs"
+            },
+            "indexByName": {
+              "node": 0,
+              "namespace": 1,
+              "pod": 2,
+              "Value": 3
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Node",
+                "desc": false
+              },
+              {
+                "field": "GPUs",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Containers Waiting with Reason",
+      "description": "Pods whose containers are stuck in a Waiting state, with the reason kubelet reports. Common reasons: ContainerCreating, ImagePullBackOff, CrashLoopBackOff, CreateContainerConfigError.",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "targets": [
+        {
+          "expr": "kube_pod_container_status_waiting_reason{cluster=\"tcluster-dev-cluster\"} == 1",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "cluster": true,
+              "instance": true,
+              "job": true,
+              "k8s_cluster_name": true,
+              "source": true,
+              "uid": true
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "pod": "Pod",
+              "container": "Container",
+              "reason": "Reason"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "GPU Node Utilization",
+      "description": "Percentage of each GPU node's capacity currently allocated to Running pods. A gauge at 100% means the node is full \u2014 new GPU pods need preemption or a new node.",
+      "type": "gauge",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "targets": [
+        {
+          "expr": "(sum by (node) ((kube_pod_container_resource_requests{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"} * on(namespace, pod) group_left(node) kube_pod_info{cluster=\"tcluster-dev-cluster\"}) and on(namespace, pod) (kube_pod_status_phase{cluster=\"tcluster-dev-cluster\", phase=\"Running\"} == 1)) or (sum by (node) (kube_node_status_capacity{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"} > 0) * 0)) / sum by (node) (kube_node_status_capacity{cluster=\"tcluster-dev-cluster\", resource=\"nvidia_com_gpu\"} > 0)",
+          "legendFormat": "{{node}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.75
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "orientation": "auto"
+      }
+    },
+    {
+      "title": "KAI Queue GPU Allocation",
+      "description": "GPUs allocated vs quota (deserved) per KAI queue. When allocated exceeds deserved, the queue is borrowing over-quota capacity that can be reclaimed. The critical queue holds pool pods; standard holds training.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "expr": "kai_queue_allocated_gpus{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{queue_name}} allocated"
+        },
+        {
+          "expr": "kai_queue_deserved_gpus{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "{{queue_name}} quota"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*quota"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Scheduler Activity",
+      "description": "KAI scheduling throughput and preemption attempts. A spike in preemption attempts with no corresponding scheduled podgroups means pods are stuck (preemption is attempted but no valid victim exists \u2014 the signal from today's incident).",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "targets": [
+        {
+          "expr": "rate(kai_total_preemption_attempts{cluster=\"tcluster-dev-cluster\"}[5m])",
+          "legendFormat": "preemption attempts/s"
+        },
+        {
+          "expr": "rate(kai_podgroups_scheduled_by_action{cluster=\"tcluster-dev-cluster\"}[5m])",
+          "legendFormat": "scheduled ({{action}})"
+        },
+        {
+          "expr": "kai_e2e_scheduling_latency_milliseconds{cluster=\"tcluster-dev-cluster\"}",
+          "legendFormat": "e2e latency (ms)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*latency.*"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

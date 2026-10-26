@@ -1,0 +1,13 @@
+name: tcluster-cluster-core
+description: Core Infrastructure for tcluster (EKS + GPU)
+runtime:
+  name: python
+  options:
+    toolchain: uv
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: aws-python
+packages:
+  tcluster-cluster-eks: ../components/tcluster-cluster-eks@1.0.0
+  tcluster-cluster-gpu: ../components/tcluster-cluster-gpu@1.0.0

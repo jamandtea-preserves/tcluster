@@ -1,0 +1,21 @@
+# KAI binder metrics — pod-to-node bind latency and controller-runtime metrics.
+# Source: github.com/kai-scheduler/KAI-scheduler/docs/metrics/service-monitors.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kai-binder
+  namespace: kai-scheduler
+  labels:
+    app.kubernetes.io/part-of: kai-scheduler-metrics
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  jobLabel: kai-binder
+  namespaceSelector:
+    matchNames:
+      - kai-scheduler
+  selector:
+    matchLabels:
+      app: binder
+  endpoints:
+    - port: http-metrics
+      interval: 30s

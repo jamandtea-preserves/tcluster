@@ -1,0 +1,86 @@
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: sglang
+  labels:
+    app.kubernetes.io/name: sglang
+    tcluster.jamandtea.net/component: kserve-runtime
+spec:
+  annotations:
+    prometheus.kserve.io/port: "8080"
+    prometheus.kserve.io/path: /metrics
+    # Alloy scraping — propagated by KServe to predictor pods
+    k8s.grafana.com/scrape: "true"
+    k8s.grafana.com/metrics.portNumber: "8080"
+    k8s.grafana.com/metrics.path: /metrics
+    # Standard annotations for local Prometheus and future watchdog redesign
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+  supportedModelFormats:
+    - name: huggingface
+      autoSelect: true
+  protocolVersions:
+    - v1  # OpenAI-compatible API
+  containers:
+    - name: kserve-container
+      image: lmsysorg/sglang:dev  # nightly; needed for Qwen 3.5 support (pre v0.5.10)
+      command:
+        - python3
+        - -m
+        - sglang.launch_server
+      args:
+        - "--model-path"
+        - "$(MODEL_PATH)"
+        - "--host"
+        - "0.0.0.0"
+        - "--port"
+        - "8080"
+        - "--enable-metrics"
+        - "--enable-trace"
+      env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: inference-secrets
+              key: HF_TOKEN
+              optional: true
+        # OTEL tracing — export to Alloy for Grafana Cloud
+        - name: OTEL_SERVICE_NAME
+          value: sglang
+        - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+          value: http://alloy-otlp-receiver.grafana.svc:4318/v1/traces
+        - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+          value: http/protobuf
+      ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+      resources:
+        requests:
+          nvidia.com/gpu: 1
+          memory: 32Gi
+          cpu: "4"
+        limits:
+          nvidia.com/gpu: 1
+      startupProbe:
+        httpGet:
+          path: /health
+          port: http
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 120  # 30s + (120 * 10s) = ~20 min max startup
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: http
+        periodSeconds: 30
+        timeoutSeconds: 10
+        failureThreshold: 3
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: http
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 3

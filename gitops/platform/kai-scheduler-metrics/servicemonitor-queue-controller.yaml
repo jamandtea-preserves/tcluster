@@ -1,0 +1,23 @@
+# KAI queue-controller metrics — queue quota, allocation, and deserved GPUs
+# per queue_name. Gives real-time visibility into critical/standard/backfill
+# queue usage that is currently only available via `kubectl get queue -A`.
+# Source: github.com/kai-scheduler/KAI-scheduler/docs/metrics/service-monitors.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kai-queue-controller
+  namespace: kai-scheduler
+  labels:
+    app.kubernetes.io/part-of: kai-scheduler-metrics
+    tcluster.jamandtea.net/managed-by: gitops
+spec:
+  jobLabel: kai-queue-controller
+  namespaceSelector:
+    matchNames:
+      - kai-scheduler
+  selector:
+    matchLabels:
+      app: queue-controller
+  endpoints:
+    - port: metrics
+      interval: 30s

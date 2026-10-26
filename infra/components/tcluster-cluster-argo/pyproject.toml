@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tcluster-cluster-argo"
+version = "0.1.0"
+description = "TCLUSTER Cluster ArgoCD Component - GitOps platform with HA configuration"
+authors = [{name = "Jam & Tea Studios, Inc."}]
+dependencies = [
+    "pulumi>=3.139.0",
+    "pulumi-kubernetes>=4.18.0",
+]
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "isort>=5.0.0",
+    "mypy>=1.0.0",
+]
+
+[tool.black]
+line-length = 120
+target-version = ['py311']
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+no_implicit_reuse = true

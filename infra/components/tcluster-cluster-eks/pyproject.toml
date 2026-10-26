@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tcluster-eks"
+version = "0.1.0"
+description = "tcluster EKS component with modern 2025 patterns"
+authors = [{name = "Jam & Tea Studios, Inc."}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "pulumi>=3.138.0",
+    "pulumi-aws>=7.6.0",
+    "pulumi-eks>=3.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jamandtea-preserves/tcluster"
+Repository = "https://github.com/jamandtea-preserves/tcluster"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tcluster_cluster_eks.py"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0.0",
+    "mypy>=1.8.0",
+    "ruff>=0.1.0",
+]

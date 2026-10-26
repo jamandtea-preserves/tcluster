@@ -1,0 +1,14 @@
+name: tcluster-cloud-core
+description: TCLUSTER Cloud Core - shared cloud infrastructure
+runtime:
+  name: python
+  options:
+    toolchain: uv
+config:
+  pulumi:tags:
+    value:
+      project: tcluster-cloud-core
+      managed-by: pulumi
+packages:
+  tcluster-cloud-networking: ../components/tcluster-cloud-networking@1.0.0
+  tcluster-cloud-ecr: ../components/tcluster-cloud-ecr@1.0.0

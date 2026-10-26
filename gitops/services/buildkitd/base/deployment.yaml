@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: buildkitd
+  labels:
+    app.kubernetes.io/name: buildkitd
+spec:
+  replicas: 1
+  # Recreate strategy required — BuildKit holds a lock file on the shared
+  # PVC. RollingUpdate deadlocks because the new pod can't acquire the lock
+  # while the old pod is still running.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: buildkitd
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: buildkitd
+    spec:
+      serviceAccountName: buildkitd
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      # The buildkit-cache PVC is backed by an EBS volume in us-east-1a. EBS volumes are
+      # AZ-locked, so this pod must run on a node in the same AZ. The nodeAffinity below
+      # makes this constraint explicit so: (a) scheduler errors are clear, (b) the cluster
+      # autoscaler evaluates zone affinity correctly when scaling up cpu-general nodes.
+      # If this AZ constraint becomes painful, migrate the cache volume to EFS (multi-AZ).
+      # See docs/runbooks/buildkitd-ebs-az-constraint.md
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                - us-east-1a
+      containers:
+      - name: buildkitd
+        image: moby/buildkit:v0.21.1
+        args:
+        - --addr
+        - tcp://0.0.0.0:1234
+        ports:
+        - containerPort: 1234
+          name: buildkit
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: "4"
+            memory: 16Gi
+        readinessProbe:
+          exec:
+            command:
+            - buildctl
+            - --addr
+            - tcp://127.0.0.1:1234
+            - debug
+            - workers
+          initialDelaySeconds: 5
+          periodSeconds: 30
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: build-cache
+          mountPath: /var/lib/buildkit
+      volumes:
+      - name: build-cache
+        persistentVolumeClaim:
+          claimName: buildkit-cache

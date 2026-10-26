@@ -1,0 +1,8 @@
+config:
+  tcluster-cloud-core:environment: dev
+  tcluster-cloud-core:vpc_cidr: "10.2.0.0/16"
+  tcluster-cloud-core:domain: "example.com"
+  tcluster-cloud-core:ecr_repositories:
+    - tcluster-repository
+    - my-app          # one ECR repository per application image
+  pulumi:esc: your-org/tcluster/default

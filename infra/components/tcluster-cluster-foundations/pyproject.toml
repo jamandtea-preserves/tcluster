@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tcluster-cluster-foundations"
+version = "1.0.0"
+description = "tcluster Cluster Foundations - Fundamental cluster resources and CRDs"
+authors = [{name = "Jam & Tea Studios, Inc."}]
+dependencies = [
+    "pulumi>=3.120.0",
+    "pulumi-kubernetes>=4.15.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]

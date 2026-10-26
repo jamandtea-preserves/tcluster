@@ -1,0 +1,37 @@
+# Nix
+result
+result-*
+
+# direnv
+.direnv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+*.egg-info/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Pulumi
+Pulumi.*.yaml.bak
+
+# Temporary backups
+tmp-backups/
+/.agent-shell/
+
+# NFS stale-reference files (kernel-created when a file is deleted while open)
+.claude/.nfs*
+
+# Vendor (temporary clones for extracting artifacts — not committed)
+/vendor/

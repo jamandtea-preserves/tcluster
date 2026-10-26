@@ -1,0 +1,17 @@
+# Tailscale service for private access to Argo Workflows UI
+apiVersion: v1
+kind: Service
+metadata:
+  name: argo-workflows-tailscale
+  annotations:
+    tailscale.com/hostname: argo-workflows-dev-tcluster
+    tailscale.com/tags: tag:k8s
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    app.kubernetes.io/name: argo-workflows-server
+  ports:
+  - name: http
+    port: 80
+    targetPort: 2746

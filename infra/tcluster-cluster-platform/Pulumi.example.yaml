@@ -1,0 +1,53 @@
+config:
+  tcluster-cluster-platform:core_stack: your-org/tcluster-cluster-core/dev
+  tcluster-cluster-platform:cloud_core_stack: your-org/tcluster-cloud-core/dev
+  tcluster-cluster-platform:persistence_stack: your-org/tcluster-cloud-persistence/dev
+  tcluster-cluster-platform:environment: dev
+  tcluster-cluster-platform:monitoring:
+    chart_version: "3.8.1"
+    enable_cost_monitoring: false
+    enable_gpu_monitoring: true
+    enable_local_prometheus: true  # Enabled - ARM nodes provide capacity for Prometheus
+    enabled: true
+  tcluster-cluster-platform:networking:
+    ssl_email: admin@example.com
+    envoy_gateway_enabled: true
+    alb_controller_enabled: true
+    cert_manager_enabled: true
+    external_dns_enabled: true
+    tailscale_enabled: true
+    # Set tailscale_oauthClientId and secret tailscale_oauthClientSecret via ESC
+    # or Pulumi config. Policy/tag ownership lives in your own tailnet.
+    tailscale:
+      namespace: tailscale
+      chart_version: "1.94.2"
+      image_tag: "v1.94.2"
+      operator_hostname: tailscale-operator
+      operator_tags: ["tag:k8s-operator"]
+      proxy_tags: "tag:k8s"
+      api_server_proxy_mode: "true"
+    enabled: true
+  tcluster-cluster-platform:secrets:
+    enabled: true
+    chart_version: "2.0.1"
+    namespace: external-secrets
+    project: secrets
+    environment_prefix: tcluster-
+  tcluster-cluster-platform:delivery:
+    enabled: false
+    analysis_enabled: false
+    chart_version: "2.37.7"
+    controller_replicas: 1
+    plugin_enabled: true
+    namespace_selector:
+      tcluster.jamandtea.net/delivery-enabled: "true"
+  tcluster-cluster-platform:kserve:
+    enabled: true
+    version: "v0.16.0"
+    namespace: kserve
+  tcluster-cluster-platform:workflows:
+    enabled: true
+    chart_version: "0.47.4"
+    namespace: argo-workflows
+environment:
+  - tcluster/default
