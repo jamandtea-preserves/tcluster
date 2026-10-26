@@ -316,8 +316,8 @@ Bifrost (amd64, port 8080)
 
 ## Comparison with LiteLLM
 
-Both gateways ship. We were moving toward Bifrost at the snapshot; the comparison is part of what
-the repo teaches.
+Only Bifrost ships in this release. This table records the historical gateway comparison;
+LiteLLM's configuration and deployment are excluded.
 
 | | Bifrost | LiteLLM |
 |---|---|---|
