@@ -68,13 +68,16 @@ specific namespace and sync options, and because they change rarely.
 |---|---|---|---|
 | `argo-workflows` | Service accounts, RBAC, GHCR pull secret and WorkflowTemplates for the Argo Workflows install (the controller itself comes from Pulumi) | `argo-workflows` | `argo-workflows-dev-tcluster` |
 | `bifrost` | Go LLM gateway: Bedrock and self-hosted models behind one OpenAI-compatible URL, with request logs ([guide 12](../docs/guides/12-bifrost-inference.md)) | `bifrost` | `bifrost-dev-tcluster` |
+| `bento-receiver` | Bento: reads events from Redis Streams and writes date-partitioned NDJSON to S3 ([guide 14](../docs/guides/14-event-pipeline.md)) | `bento-receiver` | `bento-receiver-dev-tcluster` |
 | `buildkitd` | Shared BuildKit daemon for in-cluster image builds, with a 100 Gi cache volume ([guide 11](../docs/guides/11-container-registries.md)) | `buildkitd` | none |
+| `event-bridge` | HTTP front door for the event pipeline: validates JSON and appends it to a Redis stream, behind a `SecurityPolicy` client key. Source in `services/event-bridge`; you build the image | `event-bridge` | none |
 | `external-apis` | Envoy Gateway route to Bedrock Runtime through a SigV4 proxy, behind a `SecurityPolicy` client key ([guide 06](../docs/guides/06-external-api-gateway.md)) | `external-apis` | none |
 | `mlflow` | Experiment tracking, backed by Aurora and S3 | `mlflow` | `mlflow-dev-tcluster` |
-| `phoenix` | Arize Phoenix: traces and evals for LLM calls | `phoenix` | `phoenix-dev-tcluster` |
-| `whoami` | Echo server for testing gateway routing | `whoami` | none |
 
-Services that need a database (Bifrost, MLflow, Phoenix) create it with a `db-init-job.yaml`
+Arize Phoenix (traces and evals for LLM calls) is an opt-in example in `gitops/examples/phoenix`.
+The ApplicationSet does not discover it; apply its `application.yaml` to run it.
+
+Services that need a database (Bifrost, MLflow, and Phoenix if you enable it) create it with a `db-init-job.yaml`
 against the shared Aurora cluster. Secrets come from `ExternalSecret` objects that read Pulumi ESC
 through the `esc-dev-secrets` ClusterSecretStore; each one names the keys it expects.
 
@@ -126,7 +129,7 @@ git push
 ```
 
 ArgoCD creates `sglang-my-model-dev`. The model starts at zero replicas; set `minReplicas` to 1
-in its overlay to run it. To route to it from a gateway, add it to the LiteLLM or Bifrost config.
+in its overlay to run it. To route to it from a gateway, add it to the Bifrost config.
 
 Models declare a VRAM need, not a node type. The GPU Operator labels nodes with
 `nvidia.com/gpu.memory`, and KAI places the pod on a node that satisfies it
@@ -192,7 +195,7 @@ ArgoCD needs read access to that repo. Give it a repository credential scoped to
 deploys: a GitHub App or a read-only deploy key.
 
 Homepage is included as a private, static portal. Its configuration contains only the generic
-services shipped here; see [Homepage](../docs/guides/09-homepage.md). LiteLLM is not shipped.
+services shipped here; see [Homepage](../docs/guides/09-homepage.md).
 
 ## Naming Conventions
 

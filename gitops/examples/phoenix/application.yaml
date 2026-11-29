@@ -1,0 +1,32 @@
+# Arize Phoenix Application (optional example)
+# Phoenix is not discovered by the dev-services ApplicationSet. Apply this Application
+# to opt in. It has no application authentication and can hold full prompts and
+# responses; restrict it with your tailnet policy first (docs/guides/07-observability.md).
+#
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: phoenix-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: phoenix
+    app.kubernetes.io/instance: phoenix-dev
+    tcluster.jamandtea.net/cluster: dev
+    tcluster.jamandtea.net/service: phoenix
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/tcluster
+    targetRevision: main
+    path: gitops/examples/phoenix/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: phoenix
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

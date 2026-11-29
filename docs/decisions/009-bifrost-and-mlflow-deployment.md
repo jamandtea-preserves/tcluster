@@ -1,5 +1,7 @@
 # 009 - Bifrost and MLflow Deployment
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 > Historical record. LiteLLM is excluded from this release; Bifrost is the gateway.
 > References to LiteLLM below describe the old system, not a supported deployment path.
 
@@ -8,7 +10,7 @@
 - **Created:** 2026-03-19
 - **Last modified:** 2026-03-19
 
-> **Status (snapshot 2026-06):** Implemented: Bifrost and MLflow as gitops services on the shared Aurora instance, the MLflow S3 artifacts bucket, and the IRSA roles. Not completed: steps 4-5 of the Bifrost/LiteLLM migration; both gateways ran side by side at archive. In the published manifests both Bifrost and MLflow are tailnet-only; admin UIs and model endpoints stay off the public gateway, and only gateway routes with auth are public.
+> **Status (snapshot 2026-06):** Implemented: Bifrost and MLflow as gitops services on the shared Aurora instance, the MLflow S3 artifacts bucket, and the IRSA roles. Not completed: steps 4-5 of the Bifrost/LiteLLM migration; both gateways ran side by side at archive. On the running cluster Bifrost had a public HTTPS route through Envoy Gateway as well as its tailnet hostname, and both services connected to Aurora as the shared admin user. The published manifests drop the public route; the sections below say what was decided and, where we would now do it differently, what to do instead.
 
 ## Summary
 
@@ -134,8 +136,8 @@ Bifrost has full native Bedrock support (`core/providers/bedrock/`, 19 Go files)
 
 #### Networking
 
-- **Tailscale only**: no public HTTPRoute. The Bifrost UI manages provider keys and stores full request logs, so it stays on the tailnet. Put gateway auth in front before exposing any Bifrost route.
-- **Private access**: Tailscale service (`bifrost-dev-tcluster`)
+- **Decided: public HTTPS plus Tailscale.** An HTTPRoute on the shared Envoy Gateway gave client applications a public endpoint (`bifrost.dev.example.com`), and a Tailscale service (`bifrost-dev-tcluster`) gave private access and the dashboard UI.
+- **What to do instead** (added for publication): the Bifrost UI manages provider keys and stores full request logs, so keep it on the tailnet, and put gateway auth (see [006](006-envoy-gateway-external-api-gateway.md)) in front of any public Bifrost route. The published manifests are tailnet-only.
 
 #### Database
 
@@ -344,7 +346,7 @@ New secrets to add in Pulumi ESC:
 | `secrets.bifrost.database-url` | `postgresql://bifrost:<pass>@<rds-host>:5432/bifrost` | the cluster's secrets environment |
 | `secrets.mlflow.database-url` | `postgresql://mlflow:<pass>@<rds-host>:5432/mlflow` | the cluster's secrets environment |
 
-Note: give each service its own database user, scoped to its own database (`bifrost`, `mlflow`). Keep the RDS admin credentials out of application connection strings; they belong to the db-init Job only.
+Note: we decided to use the shared `postgres` admin user for both, as LiteLLM and Phoenix already did, because it was simpler for a two-engineer team. Dedicated users were left for later. What to do instead (added for publication): give each service its own database user, scoped to its own database, and keep the admin credentials in the db-init Job only.
 
 ### Pulumi Changes (S3 Bucket)
 
@@ -400,8 +402,8 @@ Key compatibility: Both expose OpenAI-compatible `/v1/chat/completions` — clie
 - **MLflow artifacts**: Dedicated S3 bucket (`example-tcluster-mlflow-artifacts`) via Pulumi in `tcluster-cloud-persistence`
 - **IRSA roles**: Both in `tcluster-cluster-platform` via `TclusterClusterWorkloadIRSA` component (Bifrost: Bedrock access, MLflow: S3 access)
 - **MLflow image**: `ghcr.io/mlflow/mlflow:v3.10.1-full` (includes psycopg2, boto3)
-- **Networking**: Tailscale-only for both MLflow and Bifrost
-- **Database users**: one per service, scoped to its own database (recommended pattern)
+- **Networking**: Tailscale-only for MLflow; public HTTPS plus Tailscale for Bifrost
+- **Database users**: the shared admin user, for simplicity (consistent with LiteLLM and Phoenix)
 
 ## Tasks
 

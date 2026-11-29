@@ -1,5 +1,5 @@
 # KAI Scheduler Queue Hierarchy
-# Design: docs/design/014-workload-placement-labels-taints.org (supersedes 010)
+# Design: docs/decisions/014-workload-placement-labels-taints.md (supersedes 010)
 #
 # Queues map to SLA tiers, not workload types or modalities.
 # All workloads within a tier are peers competing for the same quota pool.
@@ -7,7 +7,7 @@
 # Queue "priority" controls over-quota allocation ordering (higher = served first).
 # This is separate from PriorityClass "value" (which controls pod-level preemption).
 #
-# Quota budget (see docs/design/017-gpu-capacity-queue-budget.org):
+# Quota budget (see docs/decisions/017-gpu-capacity-queue-budget.md):
 #   - critical: 10 non-preemptible GPUs (3 pools × 3 replicas + headroom).
 #     KAI enforces: non-preemptible pods (PriorityClass ≥ 100) cannot exceed quota.
 #   - standard: 12 GPU limit (cost control for training bursts on spot)

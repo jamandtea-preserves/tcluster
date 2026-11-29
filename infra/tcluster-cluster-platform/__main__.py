@@ -1,3 +1,5 @@
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 """
 TCLUSTER Cluster Platform - Networking and Monitoring Services
 
@@ -222,6 +224,13 @@ def main():
                         "description": "External API gateway proxy for Bedrock access"
                     },
                     {
+                        "name": "bento-s3-write",
+                        "namespace": "bento-receiver",
+                        "service_account": "bento-receiver",
+                        "policy_document": s3_write_policy("example-tcluster-events-"),
+                        "description": "Bento event receiver S3 write access"
+                    },
+                    {
                         "name": "argo-workflows-artifacts",
                         "namespace": "argo-workflows",
                         "service_account": "argo-workflow",
@@ -284,7 +293,7 @@ def main():
             "tcluster-platform-kserve",
             {
                 "k8s_provider": k8s_provider,
-                "version": kserve_config.get("version", "v0.16.0"),
+                "version": kserve_config.get("version", "v0.17.0"),
                 "namespace": kserve_config.get("namespace", "kserve"),
                 "ingress_domain": f"{environment}.example.com"
             },

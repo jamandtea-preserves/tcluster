@@ -1,5 +1,7 @@
 # Runbooks
 
+> These runbooks are kept close to how they were used on the running cluster. The cluster no longer exists; to bring the published tree up or down, follow [running-it.md](../running-it.md) and replace every placeholder first.
+
 Operational procedures for tcluster infrastructure management.
 
 ## Conventions

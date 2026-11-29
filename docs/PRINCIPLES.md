@@ -1,6 +1,8 @@
 # tcluster: Development Principles
 
 > Snapshot 2026-06. These are the principles the cluster was built under, kept as written apart from small cuts. Pulumi stayed on Python.
+>
+> Two convictions sit behind them that the original did not write down. Standardize on Kubernetes, and add only what it is missing. And keep the system legible to coding agents: with `kubectl`, Pulumi and the AWS CLI, an agent can answer almost any question about it. [distribution.md](distribution.md#principles) has the fuller list.
 
 ## Core Philosophy
 

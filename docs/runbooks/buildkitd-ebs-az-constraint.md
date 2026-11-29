@@ -63,5 +63,5 @@ Do this migration when the probabilistic mitigation proves unreliable in practic
 ## Related Files
 
 - `gitops/services/buildkitd/base/deployment.yaml` — pod spec with `nodeAffinity`
-- `gitops/services/buildkitd/base/pvc.yaml` — PVC with `volumeName` pin and `storageClassName: gp3`
+- `gitops/services/buildkitd/base/pvc.yaml` — PVC with `storageClassName: gp3` (on the running cluster it also carried a `volumeName` pin to the cache volume; the published manifest omits it)
 - `infra/tcluster-cluster-core/Pulumi.example.yaml` — cpu-general `min_size: 2` with explanation

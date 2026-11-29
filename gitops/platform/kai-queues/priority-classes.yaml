@@ -1,5 +1,5 @@
 # KAI Scheduler Priority Classes
-# Design: docs/design/014-workload-placement-labels-taints.org (supersedes 010)
+# Design: docs/decisions/014-workload-placement-labels-taints.md (supersedes 010)
 #
 # KAI's built-in boundary: PriorityClass value < 100 = preemptible, >= 100 = non-preemptible.
 # Preemption cascade: critical (125) > standard (75) > backfill (-100, never preempts)

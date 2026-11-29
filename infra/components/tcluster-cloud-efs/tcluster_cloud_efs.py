@@ -1,3 +1,5 @@
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 """
 TCLUSTER Cloud EFS Component - Elastic File System for Model Cache
 

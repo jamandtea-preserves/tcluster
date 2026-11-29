@@ -1,11 +1,13 @@
 # 005 - Argo Workflows for GPU Lifecycle Management
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Accepted
 - **Created:** 2026-01-28
 - **Last modified:** 2026-06 (rewritten for publication)
 
-> **Snapshot 2026-06. Partially implemented.** Implemented: Argo Workflows (Pulumi component `tcluster-cluster-workflows`), the `gpu-scale-up` and `gpu-scale-down` WorkflowTemplates and their git credentials (`gitops/services/argo-workflows/`), `minReplicas: 0` as the default for every InferenceService, and `just inference-up` / `inference-down` recipes that commit the replica change to git. Designed, not built: Slack notifications. The gpu-watchdog CronJob that was meant to trigger scale-down was suspended at archive after spurious scale-downs; see [LESSONS](../LESSONS.md#scale-down-automation). Task list frozen at archive; open items were not carried out.
+> **Snapshot 2026-06. Partially implemented.** Implemented: Argo Workflows (Pulumi component `tcluster-cluster-workflows`), the `gpu-scale-up` and `gpu-scale-down` WorkflowTemplates and their git credentials (`gitops/services/argo-workflows/`), `minReplicas: 0` as the default for every InferenceService, and `just inference-up` / `inference-down` recipes that commit the replica change to git (the recipes are not in the published `justfile`; edit `minReplicas` in the model's overlay instead, as [the services guide](../guides/05-accessing-services.md#starting-a-model) shows). Designed, not built: Slack notifications. The gpu-watchdog CronJob that was meant to trigger scale-down was suspended at archive after spurious scale-downs; see [LESSONS](../LESSONS.md#scale-down-automation). Task list frozen at archive; open items were not carried out.
 
 ## Summary
 
@@ -24,7 +26,7 @@ Scale-up should be manual because cold start (GPU node provisioning plus model l
 
 ### The GitOps consistency problem
 
-[004](004-inference-service-lifecycle.md) chose KServe, with KEDA for autoscaling. KEDA scales both ways, which conflicts with the asymmetric model, so we wrote a gpu-watchdog CronJob instead:
+[004](004-inference-service-lifecycle.md) chose KServe, with KEDA for autoscaling. KEDA scales both ways, which conflicts with the asymmetric model. We implemented a gpu-watchdog CronJob as a workaround:
 
 ```
 Developer commits minReplicas: 1  ->  ArgoCD syncs  ->  service scales up
@@ -115,9 +117,11 @@ Pros: one new component; every state change goes through git; the CronJob's dete
 | InferenceService | `minReplicas: 1` that git no longer matches | `minReplicas: 0` or `1`, matching the cluster |
 | Git state | Drifts from the cluster | Matches the cluster |
 
-### Git credentials: the pattern to use
+### Git credentials
 
-Workflows that push to the repo need a credential in the cluster. The pattern:
+**What we decided and ran (2026-01-28).** We reused an existing GitHub bot user's personal access token, with write access to the repository, already stored in Pulumi ESC. An ExternalSecret pulled the token and the bot's username into the `argo` namespace, and the workflows cloned and pushed over HTTPS with the token in the clone URL (`https://${GITHUB_USER}:${GITHUB_TOKEN}@github.com/...`). It worked, but the token was broader than the job needed and it ended up in places a token should not be.
+
+**The pattern to use instead** (recommendations added for publication). Workflows that push to the repo need a credential in the cluster:
 
 - **Use a narrowly scoped identity.** Prefer a GitHub App installation token or a deploy key with write access to this one repository. A fine-grained personal access token scoped to the single repo, with only contents write, is the fallback. Avoid broad classic tokens.
 - **Sync it from the secret store.** An ExternalSecret pulls it from Pulumi ESC into the `argo` namespace, so nothing secret is in git:

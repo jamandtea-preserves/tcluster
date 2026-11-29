@@ -1,5 +1,7 @@
 # 017 - GPU Capacity and Queue Budget Strategy
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Draft
 - **Created:** 2026-04-19

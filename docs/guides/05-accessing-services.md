@@ -64,8 +64,9 @@ Hostnames follow `<service>-<environment>-tcluster`. The ones defined in this re
 | Argo Workflows | `argo-workflows-dev-tcluster` | `gitops/services/argo-workflows` |
 | Homepage | `tcluster` | `gitops/services/homepage` |
 | Bifrost | `bifrost-dev-tcluster` | `gitops/services/bifrost` |
-| Phoenix | `phoenix-dev-tcluster` | `gitops/services/phoenix` |
+| Phoenix (opt-in example) | `phoenix-dev-tcluster` | `gitops/examples/phoenix` |
 | MLflow | `mlflow-dev-tcluster` | `gitops/services/mlflow` |
+| Bento (health and metrics only) | `bento-receiver-dev-tcluster` | `gitops/services/bento-receiver` |
 | Each model | `<engine>-<model>-dev-tcluster`, e.g. `sglang-qwen35-9b-dev-tcluster` | `gitops/inference/<engine>/<model>` |
 
 ```
@@ -73,7 +74,7 @@ http://argocd-admin-dev-tcluster        # ArgoCD
 http://argo-workflows-dev-tcluster      # Argo Workflows UI
 http://tcluster                        # Homepage portal
 http://bifrost-dev-tcluster             # Bifrost API and dashboard
-http://phoenix-dev-tcluster             # Phoenix LLM tracing
+http://phoenix-dev-tcluster             # Phoenix LLM tracing (only if you enable the example)
 http://mlflow-dev-tcluster              # MLflow tracking
 ```
 
@@ -256,7 +257,6 @@ For temporary local access to any Service:
 
 ```bash
 just kubectl port-forward svc/bifrost -n bifrost 8080:8080
-just kubectl port-forward svc/phoenix -n phoenix 6006:6006
 ```
 
 Port forwarding lasts as long as the terminal session.

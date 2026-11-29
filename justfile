@@ -338,7 +338,7 @@ dashboard-push:
     done
 
 # Push a single dashboard to Grafana Cloud
-# Usage: just dashboard-push-one observability/dashboards/llm-gateway.json
+# Usage: just dashboard-push-one observability/dashboards/bifrost-gateway.json
 dashboard-push-one file:
     #!/usr/bin/env bash
     set -euo pipefail

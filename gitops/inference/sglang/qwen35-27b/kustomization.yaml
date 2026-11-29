@@ -33,7 +33,8 @@ patches:
     - op: replace
       path: /spec/predictor/model/resources/requests/memory
       value: 48Gi
-    # Scale-to-zero: KServe starts a pod on the first request. Set to 1 to keep it warm.
+    # Off by default. KServe Standard mode does not start a pod on a request; set this to 1
+    # and commit to start the model (see docs/running-it.md).
     - op: replace
       path: /spec/predictor/minReplicas
       value: 0

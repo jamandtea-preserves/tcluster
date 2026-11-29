@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 
 import pulumi
 import pulumi_kubernetes as k8s
@@ -455,11 +457,12 @@ class TclusterClusterMonitoring(pulumi.ComponentResource):
                 "enabled": True,
                 # Extra OTLP receiver on port 4319 that converts DELTA→CUMULATIVE
                 # temporality before forwarding metrics to Grafana Cloud.
-                # LiteLLM hardcodes DELTA for OTEL histogram metrics, but Grafana
-                # Cloud requires CUMULATIVE. Services needing this conversion
-                # should send to port 4319 instead of 4318.
+                # Grafana Cloud requires CUMULATIVE; some emitters hardcode DELTA for
+                # OTEL histogram metrics. Services needing this conversion should send
+                # to port 4319 instead of 4318. Historical: added for a gateway this
+                # release no longer ships (docs/rca/2026-03-06-litellm-otel-traces-missing.md).
                 "extraConfig": """
-                    // Drop high-cardinality labels that LiteLLM adds to OTEL metrics.
+                    // Drop high-cardinality labels that the removed gateway added to OTEL metrics.
                     // These contain per-request JSON blobs, HTTP headers, and API key hashes
                     // that create unbounded series and break Grafana Drilldown/dashboards.
                     otelcol.processor.transform "drop_high_cardinality" {
@@ -510,8 +513,8 @@ class TclusterClusterMonitoring(pulumi.ComponentResource):
 
                     // Bifrost-specific OTLP receiver on port 4320.
                     // Normalizes Bifrost duration histogram names to OTel GenAI semconv
-                    // so the unified GenAI Overview dashboard can query across LiteLLM
-                    // and Bifrost. Original bifrost_* names remain available via
+                    // so the unified GenAI Overview dashboard can query by semconv name.
+                    // Original bifrost_* names remain available via
                     // Prometheus scrape on :8080. See design doc 011.
                     otelcol.processor.transform "bifrost_normalize" {
                         error_mode = "ignore"
@@ -528,7 +531,7 @@ class TclusterClusterMonitoring(pulumi.ComponentResource):
                             ]
                         }
 
-                        // Rename Bifrost labels to match LiteLLM / GenAI semconv attributes.
+                        // Rename Bifrost labels to match GenAI semconv attributes.
                         metric_statements {
                             context = "datapoint"
                             statements = [

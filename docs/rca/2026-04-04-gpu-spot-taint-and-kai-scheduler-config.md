@@ -1,5 +1,7 @@
 # RCA: GPU Spot Taint Rollout Cascade and KAI Scheduler Config CR Loss
 
+> **About this write-up.** People and AI coding agents wrote this together, at the time of the incident. Not every claim in it was checked, including claims about how other projects behave, and not every follow-up it proposes was carried out. We publish it to show how we worked with AI to diagnose and run the cluster in early 2026, not as a verified account of root cause.
+
 **Date**: 2026-04-04 through 2026-04-05
 **Severity**: Operational — GPU nodes unable to become Ready; KAI Scheduler inoperable
 **Status**: Resolved
@@ -15,7 +17,7 @@ Adding a `NoSchedule` taint to GPU spot nodes triggered a cascade of failures: N
 | GPU Operator DaemonSets | Couldn't schedule on tainted GPU nodes | Until the corrected fix merged + next GPU scale-up |
 | Kepler DaemonSet | Missing toleration for GPU nodes | Until the Kepler toleration fix merged |
 | buildkitd | Stuck Pending after AZ node terminated | ~30 minutes |
-| KAI Scheduler | Only operator running, no scheduler/binder/admission/etc. | ~9 days (since CRDs were deleted on 2026-03-06) |
+| KAI Scheduler | Only operator running, no scheduler/binder/admission/etc. | ~9 days, most likely since the upgrade to v0.13.4 applied on 2026-03-25. The write-up first gave 2026-03-06, but all pods were running on 2026-03-07; a Pulumi refresh on 2026-04-03 found the resources gone |
 
 ## Root Causes
 

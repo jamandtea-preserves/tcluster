@@ -1,12 +1,14 @@
 # 002 - GPU Workload Management and Scale-to-Zero
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Complete (later superseded)
 - **Created:** 2026-01-26
 - **Last modified:** 2026-01-26
 - **Completed:** 2026-01-26
 
-> **Status (snapshot 2026-06):** Implemented: KEDA install, the SGLang template, the justfile commands and the gpu-watchdog CronJob. Superseded by [004](004-inference-service-lifecycle.md) (KServe) and [005](005-argo-workflows-gpu-lifecycle.md); the `node.jamandtea.net/node-type` label was later removed by [014](014-workload-placement-labels-taints.md). The gpu-watchdog was suspended at archive.
+> **Status (snapshot 2026-06):** Implemented on the running cluster: KEDA install, the SGLang template, the justfile commands and the gpu-watchdog CronJob. The watchdog and the `inference-*` recipes are described here but not included in this repository. Superseded by [004](004-inference-service-lifecycle.md) (KServe) and [005](005-argo-workflows-gpu-lifecycle.md); the `node.jamandtea.net/node-type` label was later removed by [014](014-workload-placement-labels-taints.md). The gpu-watchdog was suspended at archive.
 
 ## Summary
 

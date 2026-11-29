@@ -31,24 +31,24 @@ Read upstream migration notes, upgrade in dependency order, and validate rendere
 Exercise actual requests, model startup/shutdown, storage, auth and telemetry on your own
 infrastructure. Rendering manifests or compiling Python does not test a deployment.
 
-## Remaining Floating References
+## Floating References
 
-The source snapshot was not a fully frozen set of image digests:
+The source snapshot was not a fully frozen set of image digests. Two sets of images that floated
+are now pinned to the nearest tagged releases; two settings still need an explicit value from you:
 
 | Location | What to review |
 |---|---|
-| `gitops/platform/kserve-runtimes/` | The generic templates retain historical SGLang `dev` and vLLM `nightly` tags for then-new model support. Resolve compatible exact versions/digests before deploying. Pulling these tags today does not recreate the old binaries. |
-| `gitops/platform/kserve/kserve-standalone.yaml` | The vendored upstream manifest contains `latest` controller/helper images. Review and pin them when adopting KServe; a version in Pulumi does not rewrite this local manifest. |
+| `gitops/platform/kserve-runtimes/` | No longer floating, but not what ran. The cluster used SGLang `dev` and vLLM `nightly` for then-new model support. The release pins the first tagged versions with that support, by digest: SGLang `v0.5.10` and vLLM `v0.17.0`. The original team did not run these exact builds; validate them, or choose current versions, before deploying. |
+| `gitops/platform/kserve/kserve-standalone.yaml` | No longer floating, but not what ran. The cluster used a build of upstream main from 2026-01-27, between the v0.16.0 and v0.17.0 releases, with `latest` controller and helper images; no release reproduces it. The release replaces it with the standalone overlay built from the v0.17.0 tag, images pinned to the v0.17.0 release by digest. It adds one resource the old file lacked, a default `ClusterStorageContainer`. The original team did not deploy this file; validate it, or build from a current release, before adopting KServe. The `version` value in the Pulumi config is a label and does not change what is installed. |
 | `infra/tcluster-cluster-platform/__main__.py` | Monitoring falls back to a chart range when explicit config is missing. The example specifies an exact chart version; keep it explicit. |
 | `infra/tcluster-cluster-core/` | Supply an explicit supported Kubernetes version in your stack configuration. |
 
-The release does not silently substitute current builds and describe them as the tested
-historical system.
+The pinned builds are substitutes, named as such. They are not the tested historical system.
 
 ## Release Preparation Changes
 
 - LiteLLM, its dedicated dashboard, test recipe and IAM role are excluded. Bifrost is the gateway.
-- Phoenix stays as an optional example. Its presence does not imply established team usage or
+- Phoenix stays as an opt-in example under `gitops/examples/phoenix`. Its presence does not imply established team usage or
   automatic gateway trace export.
 - Homepage is a static private portal without the original account/endpoint inventory,
   discovery, cluster API permissions or credentials.

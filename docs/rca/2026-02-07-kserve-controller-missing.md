@@ -1,5 +1,7 @@
 # RCA: KServe Controller Missing from Cluster
 
+> **About this write-up.** People and AI coding agents wrote this together, at the time of the incident. Not every claim in it was checked, including claims about how other projects behave, and not every follow-up it proposes was carried out. We publish it to show how we worked with AI to diagnose and run the cluster in early 2026, not as a verified account of root cause.
+
 **Date**: 2026-02-07
 **Severity**: Service outage (inference services unable to deploy)
 **Status**: Resolved
@@ -27,6 +29,8 @@ The KServe controller deployment, webhook service, RBAC, and ConfigMaps were rem
 - Manual cleanup that accidentally removed KServe resources
 - A `pulumi up` that temporarily removed and failed to recreate them
 - Namespace or resource garbage collection
+
+> **Afterword (added for publication).** The commit history shows one more candidate the write-up did not consider. An ArgoCD Application listed the `kserve` namespace among its manifests, and a directory rename that evening would have made the ApplicationSet delete that Application, and with it the namespace. This fits the symptoms, but nobody confirmed it at the time, and the cause remains unknown.
 
 KServe CRDs survived (they're cluster-scoped), so the InferenceService API was still registered but non-functional.
 

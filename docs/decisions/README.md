@@ -9,6 +9,22 @@ built, what was designed but not built, and what superseded it. Task lists are k
 open items were not carried out. Some docs from the original set were left out of the release
 because they were specific to applications that ran on the cluster, so the numbering has gaps.
 
+## How to Read These Records
+
+People and AI coding agents wrote these documents together, between January and June 2026, while
+the cluster was in use. Read them with three things in mind:
+
+- **Not every claim was checked.** A record may state a price, a benchmark, a version or the
+  behaviour of another project as fact when it was an agent's reading at the time. Where we later
+  compared a claim with Pulumi or billing records, the result is in [the timeline](../timeline.md).
+- **Not every proposal was acted on.** Agents proposed more than we built. The status banner on
+  each record says what was implemented; open tasks were not carried out.
+- **The decisions are not the point.** We publish these records as an example of how a small team
+  worked with AI to design and run a cluster in early 2026: how a question became a written
+  proposal, how options were weighed, and how the record was left when plans changed.
+
+Some records were shortened or rewritten for publication; their "Last modified" line says so.
+
 ## Document Status
 
 | Status | Meaning |

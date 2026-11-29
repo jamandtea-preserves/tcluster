@@ -1,5 +1,7 @@
 # RCA: Helm Chart Version Upgrades Don't Update Running Pod Images
 
+> **About this write-up.** People and AI coding agents wrote this together, at the time of the incident. Not every claim in it was checked, including claims about how other projects behave, and not every follow-up it proposes was carried out. We publish it to show how we worked with AI to diagnose and run the cluster in early 2026, not as a verified account of root cause.
+
 **Date**: 2026-03-06
 **Severity**: Operational — upgrades appear successful but pods run old versions
 **Status**: Resolved
@@ -62,7 +64,7 @@ KAI Scheduler v0.12.1 introduced new CRDs (`SchedulingShard`, `Topology`, `Confi
 
 **Error:** `resource mapping not found for name: "default" namespace: "" from "": no matches for kind "SchedulingShard" in version "kai.scheduler/v1"`
 
-**Fix:** Extract CRDs via `helm show crds`, install them as a separate Pulumi `ConfigGroup` resource, then deploy the Helm release with `skip_crds=True` and `depends_on=[kai_crds]`.
+**Fix:** Extract CRDs via `helm show crds`, install them as a separate Pulumi `ConfigGroup` resource, then deploy the Helm release with `skip_crds=True` and `depends_on=[kai_crds]`. (Superseded: see the [2026-04-04 write-up](2026-04-04-gpu-spot-taint-and-kai-scheduler-config.md).)
 
 ## Additional Issue: Argo Workflows S3 Template Bug
 
@@ -82,7 +84,7 @@ Don't rely on `appVersion` defaults — Helm's three-way merge makes them unreli
 `kubectl get pods` showing `Running` after an upgrade means nothing about version currency. Check `kubectl get deployment -o jsonpath='{.spec.template.spec.containers[0].image}'`.
 
 ### 4. CRDs need special handling in Pulumi
-When upgrading Helm charts that introduce new CRDs, use the `ConfigGroup` + `skip_crds` + `depends_on` pattern to ensure CRDs are registered before templates reference them.
+When upgrading Helm charts that introduce new CRDs, use the `ConfigGroup` + `skip_crds` + `depends_on` pattern to ensure CRDs are registered before templates reference them. (Superseded: see the [2026-04-04 write-up](2026-04-04-gpu-spot-taint-and-kai-scheduler-config.md).)
 
 ### 5. Floating tags are invisible version drift
 Tailscale's `"stable"` tag masked the actual version. A floating tag in Helm values means you can never tell what's running without inspecting the cluster.

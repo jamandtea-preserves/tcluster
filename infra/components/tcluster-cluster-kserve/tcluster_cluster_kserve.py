@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 """
 TCLUSTER Cluster KServe Component
 
@@ -59,7 +61,7 @@ class TclusterClusterKserve(ComponentResource):
             name: The name of this component instance
             args: Component configuration arguments
                 - k8s_provider: Kubernetes provider for the cluster
-                - version: KServe version (default: v0.16.0)
+                - version: KServe version (default: v0.17.0)
                 - namespace: Namespace for KServe deployment (default: kserve)
                 - ingress_domain: Domain for inference endpoints
             opts: Pulumi resource options
@@ -71,7 +73,7 @@ class TclusterClusterKserve(ComponentResource):
 
         # Component configuration
         self.k8s_provider = args.get("k8s_provider")
-        self.version = args.get("version", "v0.16.0")
+        self.version = args.get("version", "v0.17.0")
         self.namespace_name = args.get("namespace", "kserve")
         self.ingress_domain = args.get("ingress_domain", "example.com")
 

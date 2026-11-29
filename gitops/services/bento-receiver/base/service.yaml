@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bento-receiver
+  labels:
+    app.kubernetes.io/name: bento-receiver
+spec:
+  selector:
+    app.kubernetes.io/name: bento-receiver
+  ports:
+  - name: http
+    port: 4195
+    targetPort: http

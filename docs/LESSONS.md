@@ -1,8 +1,8 @@
 # Lessons
 
-What we learned running this cluster from January to June 2026, and what we would do differently. Two engineers ran it; one maintained the infrastructure code. Each section is short and points to the decision record, incident write-up (RCA) or config comment that has the detail.
+Below is a collection of lessons learned. Yes, AI (Claude) drafted the list (but not this intro!). They come from looking over the incident reports, git logs, notes and whatnot over the months and years of running our clusters. Some are obvious, some perhaps less so.
 
-The cost headline: the cluster's AWS account went from about **$15k/mo to about $1.5k/mo**. **GPU was about 63% of spend**, and removing standing GPUs was the lever that mattered. The sequence is in [the capacity timeline](timeline.md).
+If you truly have questions, please reach out to Aaron Farr at <farra@apache.org> or on [LinkedIn](https://www.linkedin.com/in/jaaronfarr/) or [Bluesky](https://bsky.app/profile/cautomaton.bsky.social).
 
 ## GPU Capacity
 
@@ -14,9 +14,9 @@ The cost headline: the cluster's AWS account went from about **$15k/mo to about 
 
 **Measure VRAM; do not declare it.** One annotation copied from a bf16 measurement onto an fp8 pool was enough to route work away from paid capacity. Another declared peak was 11 GB too low. Take peaks from DCGM under the real workflows. ([017](decisions/017-gpu-capacity-queue-budget.md))
 
-**A GPU type can sell out region-wide.** On-demand p5.4xlarge (H100) was unavailable in every us-east-1 AZ on 2026-04-29, and again in late May when our second H100 block ended. H100 spot had been unavailable for days before that. Plan for the type you want not being there.
+**The GPU you want may not be there.** On-demand p5.4xlarge (H100) was unavailable in every us-east-1 AZ on 2026-04-29, according to our notes, and again in late May when our second H100 block ended. H100 spot had been unavailable for days before that. Capacity blocks were not always available when we wanted them either. Plan for the type you want not being there.
 
-**Ask for VRAM, not hardware.** Workloads requested a VRAM range (`Gt`/`Lt` on `nvidia.com/gpu.memory`), a queue and a priority, never an instance type. That is why swapping H100 for g7e (RTX PRO 6000, 96 GB) was a node-group config change and not a workload change. ([014](decisions/014-workload-placement-labels-taints.md))
+**Ask for VRAM, not hardware, and expect it to be a bit of a hack.** The design was that workloads request a VRAM range (`Gt`/`Lt` on `nvidia.com/gpu.memory`), a queue and a priority, never an instance type. In practice only our ComfyUI image-generation platform placed work by VRAM; the SGLang and vLLM services never did. The platform turned each workflow's declared peak VRAM into a range on the pool's node affinity. The declared values started from measured peaks, but when capacity changed we sometimes raised or lowered them to steer a pool onto a particular GPU type, not to match what the work needed: down to fit an L40S when an H100 block ended, up to exclude the L40S and A100 when we moved to RTX PRO 6000. It kept workloads free of instance types, at the cost of VRAM numbers that did not always mean what they said. ([014](decisions/014-workload-placement-labels-taints.md))
 
 **Not every instance type is in every AZ.** g7e is offered only in some us-east-1 AZs. A spot group spread across all cluster subnets lost about a third of its launches to `InvalidFleetConfiguration`. An on-demand group whose ASG picked an AZ without capacity sat in a 35-minute `CREATE_FAILED` loop. Pin GPU groups to the AZs that offer the type. (comments in `infra/tcluster-cluster-core/Pulumi.example.yaml`)
 
@@ -32,7 +32,7 @@ The cost headline: the cluster's AWS account went from about **$15k/mo to about 
 
 ## Cost and Right-Sizing
 
-**Standing GPU was the only lever that mattered.** GPU was about 63% of spend. Setting the image-generation pools to zero let the autoscaler drain all eight GPU nodes in about ten minutes. That and retiring unrelated legacy resources made up nearly all of the roughly 90% reduction. ([timeline](timeline.md#how-the-spend-moved))
+**Standing GPU was most of the bill.** GPU was about two thirds of the bill in May and June. Setting the image-generation pools to zero let the autoscaler drain the eight GPU nodes in the cluster in about ten minutes. Most of the drop from June to July came from that; some came from retiring older resources elsewhere in the account. ([timeline](timeline.md#what-it-cost))
 
 **A paper right-size was a wash.** An audit said the x86 platform pods would fit on two m6i.xlarge nodes instead of two m6i.2xlarge. In practice they needed three, and the build cache's AZ-locked EBS volume pinned a fourth, so the autoscaler held four nodes: the same cost as before. The smaller nodes also OOM-killed dev containers that burst to 24 GiB. We reverted the same day. Node count is set by the largest pods and by pods pinned to a node, not by average utilization. Deploy the change and watch it settle before counting the savings. (`Pulumi.example.yaml`, `cpu-general`)
 
@@ -40,13 +40,13 @@ The cost headline: the cluster's AWS account went from about **$15k/mo to about 
 
 **Storage was not the lever we expected.** Most of the EFS bill was data access driven by GPU cold starts reading models, and it fell with the GPUs. Model storage itself was small and mostly in infrequent-access already. Object storage was negligible.
 
-**Merged is not deployed.** Two fixes sat in `main` for weeks without reaching the live stack. A refresh before the right-size deploy showed eleven pending changes, not one. `pulumi_eks` can also ignore `scalingConfig` drift on a managed node group; if `max_size` does not change after a deploy, set it with `aws eks update-nodegroup-config`. Deploy only from `main`, and run a scheduled `refresh` plus `preview`. ([018](decisions/018-right-sized-sre.md), [timeline](timeline.md#what-the-older-docs-get-wrong))
+**Merged is not deployed.** Two fixes sat in `main` for weeks without reaching the live stack. A preview before the right-size deploy showed eleven pending changes, not one. `pulumi_eks` can also ignore `scalingConfig` drift on a managed node group; if `max_size` does not change after a deploy, set it with `aws eks update-nodegroup-config`. Deploy only from `main`, and run a scheduled `refresh` plus `preview`. ([018](decisions/018-right-sized-sre.md), [timeline](timeline.md))
 
 ## Pulumi and Helm
 
 The condensed list is in [docs/pulumi.md](pulumi.md#gotchas). The ones that cost us the most:
 
-- **Set `image.tag` explicitly.** Helm's three-way merge keeps the image tag rendered at first install, so a chart upgrade can succeed while pods run the old version. `kubectl rollout restart` does not help. Check running images after every upgrade. ([RCA 2026-03-06, chart upgrades](rca/2026-03-06-helm-chart-upgrades-stale-images.md))
+- **Set `image.tag` explicitly.** After a round of chart upgrades, three components still ran their old images. Our write-up put it down to Helm's three-way merge keeping the image tag rendered at first install, so a chart upgrade can succeed while pods run the old version. `kubectl rollout restart` does not help. Check running images after every upgrade. ([RCA 2026-03-06, chart upgrades](rca/2026-03-06-helm-chart-upgrades-stale-images.md))
 - **Prefer `Release` over `Chart` for charts with CRDs.** `Chart` (v4) renders client-side, which is why we split CRDs into a `ConfigGroup` with `skip_crds=True`. `Release` hands everything to the Helm SDK, which installs CRDs and runs hooks atomically. The split was unnecessary for `Release` and turned out to be harmful. ([RCA 2026-04-04](rca/2026-04-04-gpu-spot-taint-and-kai-scheduler-config.md))
 - **Deleting a CRD deletes every resource of that kind, permanently.** When KAI's CRDs were removed and recreated, the `kai-config` resource that a Helm pre-install hook had created was gone, and nothing recreated it. KAI ran with only its operator for about nine days before anyone noticed. ([RCA 2026-04-04](rca/2026-04-04-gpu-spot-taint-and-kai-scheduler-config.md))
 - **`refresh` then `up` fights the autoscaler.** `pulumi refresh` recorded the autoscaler's `desired_size=2`, then `pulumi up` reset it to the coded 1 and terminated the node holding the build cache's volume. For autoscaled groups, treat `min_size` as the floor and do not code a `desired_size` that contradicts the autoscaler. ([RCA 2026-04-04](rca/2026-04-04-gpu-spot-taint-and-kai-scheduler-config.md))
@@ -107,17 +107,30 @@ The design favored Phoenix for its native callback and existing Postgres backend
 
 ## Scale-Down Automation
 
+**You may need to write your own orchestrator.** Building a better GPU watchdog was one of the original goals of tcluster, and we did not manage it the way we wanted. We made two or three attempts. KEDA, and scale to zero in the autoscalers we tried, did not behave the way we needed, and launching a GPU node and loading a model takes a long time. We pulled back to simpler approaches. Then the team's usage moved into applications that managed their own GPUs, such as the image-generation platform and the JamBot experiment, which covered most of what people needed, and I managed my own GPU use directly, with fewer safeguards than I would have liked. The watchdog was decommissioned and we never got back to it. If you need that level of on-demand control to manage costs, don't be afraid to write your own scheduler or orchestrator. With agents, that is far more practical than it used to be.
+
 **"No data" must not read as "idle".** The gpu-watchdog queried recording-rule metric names (`sglang:generation_tokens_total`) that had no recording rules behind them, so the local Prometheus always returned nothing. An `or vector(0)` fallback turned nothing into zero traffic, and services in use were scaled down. We suspended the watchdog. Alert on absent data separately, and never treat it as a value. ([005](decisions/005-argo-workflows-gpu-lifecycle.md#what-happened-next))
 
 **Check that monitors match something.** The SGLang and vLLM ServiceMonitors selected the `kserve` namespace, but KServe runs predictor pods in the InferenceService's own namespace, so they matched nothing. KEDA was installed with no ScaledObjects. A monitoring object that selects nothing reports no error.
 
+**Some failures were never written up.** The incident write-ups do not cover everything. From April the in-cluster Prometheus was crash-looping (for about three weeks) and the watchdog was suspended, while GPU nodes kept running. Two deploys also went badly without a write-up: joining the first capacity blocks on 2026-04-13, and a run of stack operations on 2026-04-29, several of which failed.
+
 **Default to zero.** Every InferenceService has `minReplicas: 0` in git, and a person scales one up with a commit. Even without working idle detection, a GPU runs only because someone asked for it. ([005](decisions/005-argo-workflows-gpu-lifecycle.md))
 
-## What We Would Do Differently
+## Tools
 
-1. **Start with on-demand for anything always-on, and keep spot for bursts.** Buy reserved capacity only after measuring utilization, and watch it daily while it runs.
-2. **Tag everything and alert on cost from the first deploy.** Owner tags, budgets and anomaly detection are cheap, and their absence made every cost question an audit. ([018](decisions/018-right-sized-sre.md))
-3. **Deploy only from `main`, and detect drift on a schedule.**
-4. **Put auth on every public route by default**, and keep admin UIs and model endpoints on the private network. ([006](decisions/006-envoy-gateway-external-api-gateway.md))
-5. **Keep caches off EBS** unless the AZ pin is acceptable.
-6. **Write the timeline as it happens.** Each design doc describes one moment, and several described a layout that had already changed. We reconstructed the sequence afterward from config history.
+**LLM tools converge.** You may start out needing many tools and find, as they develop, that they overlap. We saw it between LiteLLM, Bifrost, Phoenix and MLflow, and it can be confusing to decide which one you really want. Pick a suite, use the right tool for the job, and review the suite regularly so you can consolidate. Expect your architecture to change with it.
+
+## Working With Agents
+
+Most of tcluster was written by coding agents. Of the non-merge commits in the private repository, 94 of 106 in January and February carry a Claude co-author line, about 88% in March and about 79% from April to June. We used several agents and models along the way, mainly Claude Code and Codex, with OpenAI, Claude and Gemini models before coding agents existed.
+
+My trust grew in steps: writing Python with AI help, then AI writing more while I reviewed, then barely reviewing, and finally agents running Pulumi directly, which at first I would never have allowed. Guardrails are why that worked: Pulumi ESC for secrets, a pinned Nix toolchain, direnv, and changes that go through code. Only once did a loosely supervised agent break things with an application deploy, and I knew I was being loose. With the right guardrails and tools, an agent is a very competent DevOps engineer.
+
+The failures we saw from agents, as recorded in the commit history:
+
+- Guessed image tags. Several deploys used a tag that did not exist, or was not the version intended.
+- Wrong measurements. An agent pulled the wrong pod's metrics for a VRAM figure, which kept work off a paid A100 block.
+- Task lists and status notes marked work done that was not, or claimed a reconciliation that did not happen.
+- "Temporary" hotfixes left in place with no owner.
+- The way changes landed drifted: from one pull request per change, to direct pushes, to applying first and committing after.

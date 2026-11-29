@@ -9,7 +9,8 @@ infrastructure.
 
 - **Do not run `pulumi up`, `kubectl apply`, `helm install` or `just *-up` recipes from this repo**
   unless the person has explicitly decided to deploy it and has replaced every placeholder
-  (`example.com`, `your-org`, `<ACCOUNT_ID>`, `example-tcluster-*`). Running it creates billable
+  (`example.com`, `your-org`, `<ACCOUNT_ID>`, `<REDIS_ENDPOINT>`, `example-tcluster-*`). Running it
+  creates billable
   AWS resources, including GPU instances.
 - Read `docs/distribution.md` first, then the doc for the area in question.
 - Versions are pinned as of June 2026. Check upstream for current releases before copying a version.
@@ -23,7 +24,9 @@ infrastructure.
 | How the Pulumi stacks fit together | `docs/pulumi.md`, `infra/` |
 | GPU node groups, capacity choices | `infra/tcluster-cluster-core/Pulumi.example.yaml` (read the comments), `docs/decisions/013`, `014`, `017`, `docs/timeline.md` |
 | GPU scheduling, queues, priorities | `gitops/platform/kai-queues/`, `docs/decisions/014` |
-| Model serving | `gitops/platform/kserve*`, `gitops/inference/` |
+| Model serving | `gitops/platform/kserve*`, `gitops/inference/`, `gitops/services/bifrost/` |
+| Event pipeline (HTTP and Redis Streams to S3) | `docs/guides/14-event-pipeline.md`, `services/event-bridge/`, `gitops/services/bento-receiver/` |
+| Which versions are substitutes for what ran | `docs/snapshot.md` |
 | What went wrong and why | `docs/LESSONS.md`, `docs/rca/` |
 | Bringing it up anyway | `docs/running-it.md` |
 

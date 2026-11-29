@@ -1,12 +1,14 @@
 # 003 - Graviton Migration and CPU Node Right-Sizing
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Implemented (task list below was not updated)
 - **Created:** 2026-01-26
 - **Last modified:** 2026-01-26
 - **Accepted:** 2026-01-26
 
-> **Status (snapshot 2026-06):** Implemented: the Graviton `arm-platform` node group and the x86 `cpu-general` group (the cluster ran ARM and x86 CPU nodes), and local Prometheus for KEDA. The TODO markers below were never reconciled with that work. Designed, not built: the Data Analytics Layer. The `node.jamandtea.net/node-type` label used here was later removed by [014](014-workload-placement-labels-taints.md). Region figures are from before the move from us-west-2 to us-east-1.
+> **Status (snapshot 2026-06):** Implemented: the Graviton `arm-platform` node group and the x86 `cpu-general` group (the cluster ran ARM and x86 CPU nodes), and local Prometheus for KEDA. The task headings below were never reconciled with that work, so each still reads "Not done" even where the work shipped. Designed, not built: the Data Analytics Layer. The `node.jamandtea.net/node-type` label used here was later removed by [014](014-workload-placement-labels-taints.md). Region figures are from before the move from us-west-2 to us-east-1.
 
 ## Summary
 
@@ -287,15 +289,15 @@ Rationale:
 
 Task list frozen at archive; open items were not carried out as tracked here (see the status banner for what was built).
 
-### TODO [TC-003-01] Verify Kepler ARM64 compatibility
+### Not done: [TC-003-01] Verify Kepler ARM64 compatibility
 
 Check if Kepler (eBPF-based energy monitoring) works on ARM64. If ARM incompatible: add nodeSelector `kubernetes.io/arch: amd64` to Kepler DaemonSet. If ARM compatible: no action needed, Kepler will run on all nodes.
 
-### TODO [TC-003-02] Configure LiteLLM for x86 scheduling
+### Not done: [TC-003-02] Configure LiteLLM for x86 scheduling
 
 Add nodeSelector `kubernetes.io/arch: amd64` to LiteLLM deployment in gitops. LiteLLM will run on x86 node alongside GPU management to avoid ARM uncertainty.
 
-### TODO [TC-003-03] Add arm-platform node group to cluster config
+### Not done: [TC-003-03] Add arm-platform node group to cluster config
 
 Update `tcluster-cluster-core/Pulumi.dev.yaml` to add:
 
@@ -304,11 +306,11 @@ Update `tcluster-cluster-core/Pulumi.dev.yaml` to add:
 - desired_size: 2, min_size: 2, max_size: 3 (HA)
 - Labels: `kubernetes.io/arch: arm64`, `node.jamandtea.net/node-type: arm-platform`
 
-### TODO [TC-003-04] Deploy Graviton node group
+### Not done: [TC-003-04] Deploy Graviton node group
 
 Run `pulumi up` on tcluster-cluster-core to create the new node group. Verify node comes up healthy with `kubectl get nodes`.
 
-### TODO [TC-003-05] Add nodeAffinity to platform Helm charts
+### Not done: [TC-003-05] Add nodeAffinity to platform Helm charts
 
 Update platform components to prefer ARM64 scheduling:
 
@@ -318,7 +320,7 @@ Update platform components to prefer ARM64 scheduling:
 - tcluster-cluster-keda
 - tcluster-cluster-gitops (ArgoCD)
 
-### TODO [TC-003-06] Add nodeAffinity to GPU management components
+### Not done: [TC-003-06] Add nodeAffinity to GPU management components
 
 Update GPU components to require x86 scheduling:
 
@@ -326,14 +328,14 @@ Update GPU components to require x86 scheduling:
 
 Add nodeSelector or affinity for `kubernetes.io/arch: amd64`.
 
-### TODO [TC-003-07] Migrate workloads to Graviton
+### Not done: [TC-003-07] Migrate workloads to Graviton
 
 1.  Cordon existing x86 nodes
 2.  Delete pods to trigger reschedule (or wait for rolling updates)
 3.  Verify all ARM-compatible pods running on arm-platform
 4.  Verify GPU management pods stay on x86
 
-### TODO [TC-003-08] Resize x86 node group to m6i.2xlarge
+### Not done: [TC-003-08] Resize x86 node group to m6i.2xlarge
 
 Update `tcluster-cluster-core/Pulumi.dev.yaml`:
 
@@ -353,7 +355,7 @@ Now that we have capacity:
 3.  Re-enable scaled-object.yaml in sglang kustomization
 4.  Verify KEDA ScaledObject is healthy
 
-### TODO [TC-003-10] Document node architecture in guides
+### Not done: [TC-003-10] Document node architecture in guides
 
 Update `docs/guides/` with:
 
@@ -425,7 +427,7 @@ A future data platform layer was considered but was not part of this migration, 
 | Component | Purpose | Resource Needs |
 |----|----|----|
 | Redpanda | Kafka-compatible streaming | 3 brokers × 2-4 vCPU × 8-16GB |
-| Benthos | Stream processing, ETL | 2-3 workers × 500m × 1GB |
+| Bento/Benthos | Stream processing, ETL | 2-3 workers × 500m × 1GB |
 | S3 (Parquet) | Long-term storage | Egress only, no cluster compute |
 | RDS | Metrics/metadata storage | Already provisioned in cloud layer |
 | ClickHouse | OLAP queries | 1-3 nodes × 4-8 vCPU × 16-32GB |
@@ -435,7 +437,7 @@ A future data platform layer was considered but was not part of this migration, 
 
 | Tier | Components               | CPU      | RAM   |
 |------|--------------------------|----------|-------|
-| MVP  | Redpanda (small) + Benthos | ~8 vCPU  | ~27GB |
+| MVP  | Redpanda (small) + Bento | ~8 vCPU  | ~27GB |
 | Full | \+ ClickHouse (single)   | ~16 vCPU | ~60GB |
 
 #### Recommended Approach

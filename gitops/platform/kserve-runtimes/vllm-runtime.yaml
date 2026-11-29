@@ -23,7 +23,10 @@ spec:
     - v1  # OpenAI-compatible API
   containers:
     - name: kserve-container
-      image: vllm/vllm-openai:nightly  # nightly; needed for Qwen 3.5 support (pre v0.17.0)
+      # The June 2026 cluster ran the floating `nightly` tag for Qwen 3.5 support (pre v0.17.0).
+      # Pinned for release to the first tagged version with that support, by digest
+      # (resolved 2026-11-23). The original team did not run this exact build.
+      image: vllm/vllm-openai:v0.17.0@sha256:2296a2a7e1ce1dc59c6577ba5900f4e9910b76c4a0cb134833a8137f92404dfa
       command:
         - python3
         - -m

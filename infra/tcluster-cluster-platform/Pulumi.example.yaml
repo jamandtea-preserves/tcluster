@@ -43,7 +43,7 @@ config:
       tcluster.jamandtea.net/delivery-enabled: "true"
   tcluster-cluster-platform:kserve:
     enabled: true
-    version: "v0.16.0"
+    version: "v0.17.0"   # label only; the manifest in gitops/platform/kserve decides what is installed
     namespace: kserve
   tcluster-cluster-platform:workflows:
     enabled: true

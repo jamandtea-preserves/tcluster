@@ -1,5 +1,7 @@
 # 014 - Workload Placement, Labels, and Taints
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Accepted (partially implemented)
 - **Created:** 2026-04-12
@@ -82,7 +84,7 @@ The key separation: KAI decides *where*, workloads decide *how*. A workload tune
 
 Taints partition. Partitioning is only useful if the alternative — letting any pod land on the node — is worse. For capacity block GPU nodes:
 
-- The CB instances are large (p4d = 96 vCPU, 1152 GiB RAM; p5.4xlarge = 16 vCPU, 256 GiB RAM). GPU workloads use a fraction of the CPU/RAM; the rest sits idle, and on a p4d that idle CPU/RAM is the expensive part.
+- The CB instances are large (p4d = 96 vCPU, 1152 GiB RAM; p5.4xlarge = 16 vCPU, 256 GiB RAM). GPU workloads use a fraction of the CPU/RAM; the rest sits idle at $11.80/hr for p4d alone.
 - Letting CPU workloads *backfill* that idle capacity converts waste into useful work without any scheduling drama, as long as the CPU workloads *yield* when GPU workloads need the node.
 - PriorityClass + preemption is exactly the primitive for "yield under pressure." See [Priority Classes and KAI Queues](#priority-classes-and-kai-queues) below.
 
@@ -656,9 +658,9 @@ Existing tasks affected: TC-013-13a (taint rename) becomes the first migration s
 
 ## Tasks
 
-Task list frozen at archive. TC-014-01 to 04 were carried out in code although the markers below were not updated; TC-014-05 to 09 were not carried out.
+Task list frozen at archive. TC-014-01 to 04 were carried out in code; their markers were set to done during release preparation, without close dates. TC-014-05 to 09 were not carried out.
 
-### TODO [TC-014-01] Rename `gpu-spot` taint to `preemptible`
+### DONE [TC-014-01] Rename `gpu-spot` taint to `preemptible`
 
 Deploy-blocking for TC-013-05 (p5 CB node group).
 
@@ -668,7 +670,7 @@ Deploy-blocking for TC-013-05 (p5 CB node group).
 - `gitops/inference/{vllm,sglang}/base/inferenceservice.yaml`: remove the `gpu-spot` toleration entry and the `node-type: gpu-spot` nodeSelector (production inference shouldn't be on spot by default; variants that want spot opt in via TC-014-06 architecture variants)
 - Verify EFS CSI driver addon still tolerates the renamed taint (TC-013-17)
 
-### TODO [TC-014-02] Replace 010 KAI classes + queues with `critical`/`standard`/`backfill` scheme
+### DONE [TC-014-02] Replace 010 KAI classes + queues with `critical`/`standard`/`backfill` scheme
 
 Edit existing files (not a new directory):
 
@@ -681,7 +683,7 @@ Mark [010](010-kai-scheduler-queue-configuration.md) as `Superseded` in the READ
 
 Deploy-sequencing: this change must land in the same coordinated window as the runtime platform updates and the sglang/vllm base spec updates — otherwise running workloads reference deleted classes and go Pending.
 
-### TODO [TC-014-03] Remove dead node labels from `Pulumi.dev.yaml`
+### DONE [TC-014-03] Remove dead node labels from `Pulumi.dev.yaml`
 
 For every node group in `infra/tcluster-cluster-core/Pulumi.dev.yaml`, delete:
 
@@ -697,7 +699,7 @@ Node groups should end up with empty `labels: {}` (or the key omitted entirely).
 
 Verify no workload in the repo references the removed labels as selectors before merging.
 
-### TODO [TC-014-04] Delete zombie GPU label code
+### DONE [TC-014-04] Delete zombie GPU label code
 
 `infra/components/tcluster-cluster-gpu/tcluster_cluster_gpu.py`:
 

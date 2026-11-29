@@ -1,5 +1,7 @@
 # 013 - GPU Capacity Strategy: Capacity Blocks Plus Spot Overflow
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Superseded
 - **Created:** 2026-04-11
@@ -29,7 +31,7 @@ GPU capacity was failing in several ways at once:
 - **The autoscaler churned GPU nodes.** `balance-similar-node-groups` was terminating GPU nodes to chase AZ symmetry. We turned it off.
 - **VRAM was wasted.** DCGM showed two of four active GPUs using 434 MiB of 45 GiB. Whole L40S GPUs were allocated to pods that needed less than 1 GiB.
 
-About 1.5 days of engineering time had gone into fighting autoscaling instead of training models.
+More than 12 hours of engineering time had gone into fighting autoscaling instead of training models.
 
 ### Root cause
 
@@ -201,7 +203,7 @@ Moving from L40S (Ada, SM89) to A100 (Ampere, SM80):
 ## Consequences
 
 - We paid for reserved capacity whether or not it was used. That made utilization the metric to watch, not the bill.
-- Reserved and spot capacity now needed a placement rule. The first version added a `gpu-reserved` taint; design [014](014-workload-placement-labels-taints.md) replaced it within two days with a `preemptible` taint on spot and no taint on reserved nodes.
+- Reserved and spot capacity now needed a placement rule. The first version added a `gpu-reserved` taint; design [014](014-workload-placement-labels-taints.md) replaced it within two days with a `preemptible` taint on spot and no reserved-specific taint (every GPU node group, reserved or spot, keeps `nvidia.com/gpu`).
 - Capacity planning became a calendar problem. Each block has an AZ, a size, and an end date, and none of them can change.
 
 ## What Happened Next
@@ -209,7 +211,7 @@ Moving from L40S (Ada, SM89) to A100 (Ampere, SM80):
 - **MIG was never configured.** The A100 node ran as eight whole GPUs. Measured VRAM showed the light tier was mostly idle pods, and the workloads that mattered needed whole 40 GB GPUs once FP8 inflation was counted.
 - **The H100 block ended after under a week and was not renewed.** Queue sizing moved to [017](017-gpu-capacity-queue-budget.md).
 - **The reserved A100 sat idle while work ran on spot.** Two causes. EKS had applied CA discovery tags to the capacity-block ASG, so the autoscaler scaled it down. And the image-generation pools carried VRAM annotations taken from bf16 measurements by mistake, so their affinity excluded the 40 GB A100. We fixed both: an explicit `enabled=false` tag, and corrected annotations.
-- **H100 disappeared.** In late April, H100 spot was unavailable for days and on-demand p5.4xlarge sold out region-wide (2026-04-29). We moved the 96 GB tier to on-demand g7e (RTX PRO 6000). In early May a second block of three single-H100 instances ran for about three weeks. When it ended in late May, H100 was again sold out region-wide, and the group was removed.
+- **H100 disappeared.** In late April, H100 spot was unavailable for days and on-demand p5.4xlarge sold out region-wide (2026-04-29). We moved the 96 GB tier to on-demand g7e (RTX PRO 6000). In early May a second block of three single-H100 instances ran for about three weeks. When it ended in late May, H100 was again sold out region-wide. The node group stayed in the stack until the next Pulumi update, on 2026-06-19, removed it.
 - **By late June the cluster ran zero standing GPUs.** GPU was about 63% of spend, and draining it was the lever that mattered. See [the capacity timeline](../timeline.md) and [LESSONS](../LESSONS.md).
 
 What held up: the VRAM tiering, the "spot types add availability, not reliability" argument, and the capacity-block node group mechanics. What did not: the assumption that reserved capacity would be cheap to keep fed, and the assumption that a given GPU type would be there when the block ran out.

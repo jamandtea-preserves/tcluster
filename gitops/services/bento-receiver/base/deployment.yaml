@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bento-receiver
+  labels:
+    app.kubernetes.io/name: bento-receiver
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bento-receiver
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bento-receiver
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      serviceAccountName: bento-receiver
+      containers:
+      - name: bento
+        # Pinned 2026-04-16; digest resolved 2026-11-23.
+        image: ghcr.io/warpstreamlabs/bento:1.17.0@sha256:1c863b9afd89cbb6da5f1ee1c658afe1727fa07af282eeb88f9403529d8a8688
+        args:
+        - -c
+        - /config/config.yaml
+        env:
+        # The ElastiCache endpoint: `pulumi stack output cache_endpoint` in
+        # infra/tcluster-cloud-persistence.
+        - name: REDIS_ENDPOINT
+          value: "<REDIS_ENDPOINT>"
+        # Created by infra/tcluster-cloud-core.
+        - name: EVENTS_BUCKET
+          value: "example-tcluster-events-dev"
+        ports:
+        - containerPort: 4195
+          name: http
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: 500m
+            memory: 1Gi
+        livenessProbe:
+          httpGet:
+            path: /ready
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+          initialDelaySeconds: 3
+          periodSeconds: 10
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: bento-receiver-config

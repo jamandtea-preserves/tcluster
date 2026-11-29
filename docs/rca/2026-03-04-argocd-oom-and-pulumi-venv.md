@@ -1,5 +1,7 @@
 # RCA: ArgoCD Controller OOMKilled + Pulumi Python venv Missing Dependencies
 
+> **About this write-up.** People and AI coding agents wrote this together, at the time of the incident. Not every claim in it was checked, including claims about how other projects behave, and not every follow-up it proposes was carried out. We publish it to show how we worked with AI to diagnose and run the cluster in early 2026, not as a verified account of root cause.
+
 **Date**: 2026-03-04
 **Severity**: Service degradation (ArgoCD unable to sync, new model endpoints stuck)
 **Status**: Resolved

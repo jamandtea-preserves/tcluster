@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bento-receiver-tailscale
+  labels:
+    app.kubernetes.io/name: bento-receiver
+  annotations:
+    tailscale.com/hostname: bento-receiver-dev-tcluster
+    tailscale.com/tags: tag:k8s
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    app.kubernetes.io/name: bento-receiver
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

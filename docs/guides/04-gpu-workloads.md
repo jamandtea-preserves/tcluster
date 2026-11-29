@@ -1,8 +1,8 @@
 # GPU Workloads
 
 This guide describes the model overlays included in the June 2026 source snapshot. Read
-[snapshot versions](../snapshot.md) before deploying: the generic engine runtimes contain
-floating development tags that an adopter must resolve and validate.
+[snapshot versions](../snapshot.md) before deploying: the generic engine runtimes are
+pinned to tagged releases that are not the nightly builds the cluster ran, so validate them.
 
 ## Placement and Capacity
 

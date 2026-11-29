@@ -1,3 +1,5 @@
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 """
 Certificate Management for TCLUSTER Networking
 

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 884" width="1280" height="884" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">tcluster architecture</title>
+<desc id="d">An EKS cluster inside AWS. Pulumi builds the cloud, cluster and platform layers and installs ArgoCD, which syncs workloads from git. People reach services over a tailnet; public clients go through Envoy Gateway. GPU node groups sit at zero until a pending pod makes the Cluster Autoscaler add a node.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker><marker id="as" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#444"/></marker></defs>
+<rect width="1280" height="884" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" fill="#222" font-weight="bold" text-anchor="start" >tcluster architecture</text>
+<text x="20" y="54" font-size="12" fill="#555" font-weight="normal" text-anchor="start" >Snapshot, June 2026. Everything blue runs in the cluster.</text>
+<rect x="240" y="140" width="1020" height="700" rx="10" fill="#fffdf8" stroke="#ff9900" stroke-width="2"/>
+<text x="254" y="160" font-size="13" fill="#b36b00" font-weight="bold" text-anchor="start" >AWS account: VPC, Route 53</text>
+<rect x="260" y="172" width="720" height="654" rx="10" fill="#ffffff" stroke="#326ce5" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="274" y="192" font-size="13" fill="#326ce5" font-weight="bold" text-anchor="start" >EKS cluster</text>
+<rect x="996" y="250" width="248" height="470" rx="10" fill="#ffffff" stroke="#ffcc80" stroke-width="2"/>
+<text x="1010" y="270" font-size="13" fill="#b36b00" font-weight="bold" text-anchor="start" >Managed AWS services</text>
+<rect x="272" y="204" width="168" height="610" rx="10" fill="#ffffff" stroke="#bbbbbb" stroke-width="2"/>
+<text x="286" y="224" font-size="13" fill="#326ce5" font-weight="bold" text-anchor="start" >Platform</text>
+<text x="286" y="238" font-size="11" fill="#555" font-weight="normal" text-anchor="start" >installed by Pulumi</text>
+<rect x="456" y="270" width="508" height="282" rx="10" fill="#ffffff" stroke="#bbbbbb" stroke-width="2"/>
+<text x="470" y="290" font-size="13" fill="#326ce5" font-weight="bold" text-anchor="start" >Shared services and applications, synced from git by ArgoCD</text>
+<rect x="456" y="646" width="508" height="168" rx="10" fill="#ffffff" stroke="#bbbbbb" stroke-width="2"/>
+<text x="470" y="666" font-size="13" fill="#326ce5" font-weight="bold" text-anchor="start" >Node groups (stack config data)</text>
+<rect x="456" y="70" width="244" height="48" rx="6" fill="#e6e6e6" stroke="#999999" stroke-width="1.5"/>
+<text x="578.0" y="91.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >People and coding agents</text>
+<text x="578.0" y="106.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >on the tailnet</text>
+<rect x="720" y="70" width="244" height="48" rx="6" fill="#e6e6e6" stroke="#999999" stroke-width="1.5"/>
+<text x="842.0" y="91.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Public clients</text>
+<text x="842.0" y="106.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >with an API key</text>
+<rect x="20" y="150" width="180" height="60" rx="6" fill="#e6e6e6" stroke="#999999" stroke-width="1.5"/>
+<text x="110.0" y="177.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Pulumi</text>
+<text x="110.0" y="192.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >five stacks, applied in order</text>
+<rect x="20" y="250" width="180" height="50" rx="6" fill="#e6e6e6" stroke="#999999" stroke-width="1.5"/>
+<text x="110.0" y="272.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Git repository</text>
+<text x="110.0" y="287.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >gitops/</text>
+<rect x="20" y="330" width="180" height="50" rx="6" fill="#e6e6e6" stroke="#999999" stroke-width="1.5"/>
+<text x="110.0" y="352.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Pulumi ESC</text>
+<text x="110.0" y="367.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >the one secret store</text>
+<rect x="20" y="410" width="180" height="50" rx="6" fill="#e6e6e6" stroke="#999999" stroke-width="1.5"/>
+<text x="110.0" y="432.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Grafana Cloud</text>
+<text x="110.0" y="447.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >metrics, logs, traces</text>
+<rect x="284" y="250" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="272.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >ArgoCD</text>
+<text x="356.0" y="287.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >ApplicationSets</text>
+<rect x="284" y="330" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="359.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >External Secrets</text>
+<rect x="284" y="410" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="432.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Grafana Alloy</text>
+<text x="356.0" y="447.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >one OTLP endpoint</text>
+<rect x="284" y="490" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="512.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >KServe</text>
+<text x="356.0" y="527.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >Standard mode</text>
+<rect x="284" y="570" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="592.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >KEDA</text>
+<text x="356.0" y="607.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >pod scale to zero</text>
+<rect x="284" y="650" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="672.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Argo Workflows</text>
+<text x="356.0" y="687.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >controller</text>
+<rect x="284" y="730" width="144" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="356.0" y="752.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >cert-manager</text>
+<text x="356.0" y="767.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >and external-dns</text>
+<rect x="456" y="200" width="244" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="578.0" y="222.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Tailscale operator</text>
+<text x="578.0" y="237.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >a private hostname per service</text>
+<rect x="720" y="200" width="244" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="842.0" y="222.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Envoy Gateway</text>
+<text x="842.0" y="237.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >public routes, each with auth</text>
+<rect x="472" y="302" width="228" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="586.0" y="324.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >KServe InferenceServices</text>
+<text x="586.0" y="339.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >SGLang and vLLM, one overlay per model</text>
+<rect x="740" y="302" width="208" height="50" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="844.0" y="324.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Bifrost</text>
+<text x="844.0" y="339.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >one OpenAI-compatible URL</text>
+<rect x="472" y="364" width="100" height="44" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="522.0" y="383.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >MLflow</text>
+<text x="522.0" y="398.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >experiments</text>
+<rect x="584" y="364" width="130" height="44" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="649.0" y="383.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Argo Workflows</text>
+<text x="649.0" y="398.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >batch, training</text>
+<rect x="726" y="364" width="110" height="44" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="781.0" y="383.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >BuildKit</text>
+<text x="781.0" y="398.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >image builds</text>
+<rect x="848" y="364" width="100" height="44" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="898.0" y="383.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Homepage</text>
+<text x="898.0" y="398.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >portal</text>
+<rect x="472" y="420" width="308" height="116" rx="6" fill="#ffffff" stroke="#326ce5" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="626.0" y="468.5" font-size="13" fill="#1d3f8a" font-weight="bold" text-anchor="middle" >Your services and runtime-created pods</text>
+<text x="626.0" y="483.5" font-size="11" fill="#44598a" font-weight="normal" text-anchor="middle" >a directory in gitops/, or pods an application</text>
+<text x="626.0" y="498.5" font-size="11" fill="#44598a" font-weight="normal" text-anchor="middle" >creates; same queues and priorities</text>
+<rect x="800" y="420" width="148" height="44" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="874.0" y="439.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >event-bridge</text>
+<text x="874.0" y="454.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >HTTP to stream</text>
+<rect x="800" y="492" width="148" height="44" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="874.0" y="511.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Bento</text>
+<text x="874.0" y="526.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >stream to NDJSON</text>
+<rect x="456" y="566" width="162" height="56" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="537.0" y="591.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >KAI Scheduler</text>
+<text x="537.0" y="606.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >queues and priorities</text>
+<rect x="629" y="566" width="162" height="56" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="710.0" y="591.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >NVIDIA GPU Operator</text>
+<text x="710.0" y="606.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >drivers, VRAM labels</text>
+<rect x="802" y="566" width="162" height="56" rx="6" fill="#326ce5" stroke="#ffffff" stroke-width="1.5"/>
+<text x="883.0" y="591.5" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle" >Cluster Autoscaler</text>
+<text x="883.0" y="606.5" font-size="11" fill="#e3ecfd" font-weight="normal" text-anchor="middle" >a pending pod buys a node</text>
+<rect x="472" y="690" width="150" height="104" rx="6" fill="#eef3fd" stroke="#326ce5" stroke-width="1.5"/>
+<text x="547.0" y="732.5" font-size="13" fill="#1d3f8a" font-weight="bold" text-anchor="middle" >ARM nodes</text>
+<text x="547.0" y="747.5" font-size="11" fill="#44598a" font-weight="normal" text-anchor="middle" >platform services</text>
+<text x="547.0" y="762.5" font-size="11" fill="#44598a" font-weight="normal" text-anchor="middle" >always on</text>
+<rect x="634" y="690" width="150" height="104" rx="6" fill="#eef3fd" stroke="#326ce5" stroke-width="1.5"/>
+<text x="709.0" y="732.5" font-size="13" fill="#1d3f8a" font-weight="bold" text-anchor="middle" >x86 CPU nodes</text>
+<text x="709.0" y="747.5" font-size="11" fill="#44598a" font-weight="normal" text-anchor="middle" >GPU management, builds</text>
+<text x="709.0" y="762.5" font-size="11" fill="#44598a" font-weight="normal" text-anchor="middle" >always on</text>
+<rect x="796" y="690" width="152" height="104" rx="6" fill="#76b900" stroke="#4d7a00" stroke-width="1.5"/>
+<text x="872.0" y="732.5" font-size="13" fill="#111" font-weight="bold" text-anchor="middle" >GPU nodes</text>
+<text x="872.0" y="747.5" font-size="11" fill="#1c2b00" font-weight="normal" text-anchor="middle" >spot and on-demand</text>
+<text x="872.0" y="762.5" font-size="11" fill="#1c2b00" font-weight="normal" text-anchor="middle" >0 to N, on demand</text>
+<rect x="1012" y="302" width="216" height="50" rx="6" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="1120.0" y="324.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Bedrock</text>
+<text x="1120.0" y="339.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >hosted models, workload IAM</text>
+<rect x="1012" y="364" width="216" height="44" rx="6" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="1120.0" y="383.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >Aurora PostgreSQL</text>
+<text x="1120.0" y="398.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >Bifrost, MLflow</text>
+<rect x="1012" y="420" width="216" height="44" rx="6" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="1120.0" y="439.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >ElastiCache Redis</text>
+<text x="1120.0" y="454.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >Streams</text>
+<rect x="1012" y="492" width="216" height="44" rx="6" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="1120.0" y="511.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >S3</text>
+<text x="1120.0" y="526.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >events, artifacts</text>
+<rect x="1012" y="566" width="216" height="56" rx="6" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="1120.0" y="591.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >EFS</text>
+<text x="1120.0" y="606.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >shared model cache, workspaces</text>
+<rect x="1012" y="650" width="216" height="50" rx="6" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="1120.0" y="672.5" font-size="13" fill="#222" font-weight="bold" text-anchor="middle" >ECR</text>
+<text x="1120.0" y="687.5" font-size="11" fill="#555" font-weight="normal" text-anchor="middle" >container images</text>
+<line x1="578" y1="118" x2="578" y2="199" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="586" y="160" font-size="11" fill="#444" font-weight="normal" text-anchor="start" font-style="italic">tailnet</text>
+<line x1="842" y1="118" x2="842" y2="199" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="850" y="160" font-size="11" fill="#444" font-weight="normal" text-anchor="start" font-style="italic">HTTPS</text>
+<line x1="578" y1="250" x2="578" y2="269" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="842" y1="250" x2="842" y2="269" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="200" y1="180" x2="239" y2="180" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="120" y="228" font-size="11" fill="#444" font-weight="normal" text-anchor="middle" font-style="italic">builds cloud, cluster, platform</text>
+<line x1="200" y1="275" x2="283" y2="275" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="200" y1="355" x2="283" y2="355" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="283" y1="435" x2="201" y2="435" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="428" y1="285" x2="455" y2="285" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="739" y1="327" x2="701" y2="327" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="948" y1="327" x2="1011" y2="327" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="948" y1="436" x2="1011" y2="436" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="1011" y1="452" x2="949" y2="506" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="948" y1="520" x2="1011" y2="520" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="883" y1="622" x2="883" y2="689" stroke="#444" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="874" y="639" font-size="11" fill="#444" font-weight="normal" text-anchor="end" font-style="italic">adds from zero</text>
+<rect x="240" y="851" width="18" height="14" rx="3" fill="#326ce5" stroke="#326ce5" stroke-width="1.5"/>
+<text x="266" y="862" font-size="12" fill="#333" font-weight="normal" text-anchor="start" >Runs in the cluster</text>
+<rect x="420" y="851" width="18" height="14" rx="3" fill="#fff7e8" stroke="#ff9900" stroke-width="1.5"/>
+<text x="446" y="862" font-size="12" fill="#333" font-weight="normal" text-anchor="start" >Managed AWS service</text>
+<rect x="610" y="851" width="18" height="14" rx="3" fill="#e6e6e6" stroke="#999" stroke-width="1.5"/>
+<text x="636" y="862" font-size="12" fill="#333" font-weight="normal" text-anchor="start" >Outside the cluster</text>
+<rect x="790" y="851" width="18" height="14" rx="3" fill="#76b900" stroke="#4d7a00" stroke-width="1.5"/>
+<text x="816" y="862" font-size="12" fill="#333" font-weight="normal" text-anchor="start" >GPU capacity, zero when idle</text>
+</svg>

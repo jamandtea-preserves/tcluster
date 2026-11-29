@@ -1,7 +1,12 @@
-# KServe standalone manifests, generated upstream with
-#   kustomize build config/overlays/standalone
-# from https://github.com/kserve/kserve (Apache License 2.0, Copyright The KServe Authors).
-# Vendored unmodified. Pin the image tags before you rely on it (they track :latest here).
+# KServe standalone manifests, generated with
+#   kustomize build config/overlays/standalone/kserve
+# from https://github.com/kserve/kserve at tag v0.17.0 (commit c71eba91631b976ff7b111f3061df9af86399e99),
+# Apache License 2.0, Copyright The KServe Authors.
+# Modified in one way: the source tree references kserve/*:latest images; here they are pinned to
+# the v0.17.0 release images by digest (resolved 2026-11-23).
+# The June 2026 cluster ran a build of upstream main from 2026-01-27 with :latest images, which
+# no release reproduces. This file replaces it and was not deployed by the original team.
+# See docs/snapshot.md.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -1344,6 +1349,8 @@ spec:
                 type: array
               replicas:
                 type: integer
+              schedulerName:
+                type: string
               storageHelper:
                 properties:
                   disabled:
@@ -3370,6 +3377,8 @@ spec:
                     type: object
                   pipelineParallelSize:
                     type: integer
+                  schedulerName:
+                    type: string
                   tensorParallelSize:
                     type: integer
                   tolerations:
@@ -8634,6 +8643,12 @@ spec:
                     type: object
                   logger:
                     properties:
+                      batchInterval:
+                        type: string
+                      batchSize:
+                        type: integer
+                      marshallerUrl:
+                        type: string
                       metadataAnnotations:
                         items:
                           type: string
@@ -13448,6 +13463,12 @@ spec:
                     type: object
                   logger:
                     properties:
+                      batchInterval:
+                        type: string
+                      batchSize:
+                        type: integer
+                      marshallerUrl:
+                        type: string
                       metadataAnnotations:
                         items:
                           type: string
@@ -27128,6 +27149,12 @@ spec:
                     type: object
                   logger:
                     properties:
+                      batchInterval:
+                        type: string
+                      batchSize:
+                        type: integer
+                      marshallerUrl:
+                        type: string
                       metadataAnnotations:
                         items:
                           type: string
@@ -29787,6 +29814,8 @@ spec:
                 type: array
               replicas:
                 type: integer
+              schedulerName:
+                type: string
               storageHelper:
                 properties:
                   disabled:
@@ -31813,6 +31842,8 @@ spec:
                     type: object
                   pipelineParallelSize:
                     type: integer
+                  schedulerName:
+                    type: string
                   tensorParallelSize:
                     type: integer
                   tolerations:
@@ -33183,13 +33214,13 @@ data:
     in seconds for scale down.\n     \"scaleDownStabilizationWindowSeconds\": \"300\"\n
     \  }\n  \n # ====================================== STORAGE INITIALIZER CONFIGURATION
     ======================================\n # Example\n storageInitializer: |-\n
-    \  {\n       \"image\" : \"kserve/storage-initializer:latest\",\n       \"memoryRequest\":
+    \  {\n       \"image\" : \"kserve/storage-initializer:v0.17.0@sha256:2f0c1859bc1eac0504190fb4047a13206e1c26692463b5ccdc382fa694e07db8\",\n       \"memoryRequest\":
     \"100Mi\",\n       \"memoryLimit\": \"1Gi\",\n       \"cpuRequest\": \"100m\",\n
     \      \"cpuLimit\": \"1\",\n       \"caBundleConfigMapName\": \"\",\n       \"caBundleVolumeMountPath\":
     \"/etc/ssl/custom-certs\",\n       \"enableModelcar\": false,\n       \"cpuModelcar\":
     \"10m\",\n       \"memoryModelcar\": \"15Mi\"\n   }\n storageInitializer: |-\n
     \  {\n       # image contains the default storage initializer image uri.\n       \"image\"
-    : \"kserve/storage-initializer:latest\",\n       \n       # memoryRequest is the
+    : \"kserve/storage-initializer:v0.17.0@sha256:2f0c1859bc1eac0504190fb4047a13206e1c26692463b5ccdc382fa694e07db8\",\n       \n       # memoryRequest is the
     requests.memory to set for the storage initializer init container.\n       \"memoryRequest\":
     \"100Mi\",\n   \n        # memoryLimit is the limits.memory to set for the storage
     initializer init container.\n       \"memoryLimit\": \"1Gi\",\n       \n       #
@@ -33345,11 +33376,11 @@ data:
     NOTE: This configuration only applicable to serverless deployment.\n       \"pathTemplate\":
     \"/serving/{{ .Namespace }}/{{ .Name }}\"\n   }\n \n # ======================================
     LOGGER CONFIGURATION ======================================\n # Example\n logger:
-    |-\n   {\n       \"image\" : \"kserve/agent:latest\",\n       \"memoryRequest\":
+    |-\n   {\n       \"image\" : \"kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4\",\n       \"memoryRequest\":
     \"100Mi\",\n       \"memoryLimit\": \"1Gi\",\n       \"cpuRequest\": \"100m\",\n
     \      \"cpuLimit\": \"1\",\n       \"defaultUrl\": \"http://default-broker\"\n
     \  }\n logger: |-\n   {\n       # image contains the default logger image uri.\n
-    \      \"image\" : \"kserve/agent:latest\",\n   \n       # memoryRequest is the
+    \      \"image\" : \"kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4\",\n   \n       # memoryRequest is the
     requests.memory to set for the logger container.\n       \"memoryRequest\": \"100Mi\",\n
     \      \n       # memoryLimit is the limits.memory to set for the logger container.\n
     \      \"memoryLimit\": \"1Gi\",\n       \n       # cpuRequest is the requests.cpu
@@ -33358,11 +33389,11 @@ data:
     \"1\",\n       \n       # defaultUrl specifies the default logger url. If logger
     is not specified in the resource this url is used.\n       \"defaultUrl\": \"http://default-broker\"\n
     \  }\n \n # ====================================== BATCHER CONFIGURATION ======================================\n
-    # Example\n batcher: |-\n   {\n       \"image\" : \"kserve/agent:latest\",\n       \"memoryRequest\":
+    # Example\n batcher: |-\n   {\n       \"image\" : \"kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4\",\n       \"memoryRequest\":
     \"1Gi\",\n       \"memoryLimit\": \"1Gi\",\n       \"cpuRequest\": \"1\",\n       \"cpuLimit\":
     \"1\",\n       \"maxBatchSize\": \"32\",\n       \"maxLatency\": \"5000\"\n   }\n
     batcher: |-\n   {\n       # image contains the default batcher image uri.\n       \"image\"
-    : \"kserve/agent:latest\",\n       \n       # memoryRequest is the requests.memory
+    : \"kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4\",\n       \n       # memoryRequest is the requests.memory
     to set for the batcher container.\n       \"memoryRequest\": \"1Gi\",\n   \n       #
     memoryLimit is the limits.memory to set for the batcher container.\n       \"memoryLimit\":
     \"1Gi\",\n       \n       # cpuRequest is the requests.cpu to set for the batcher
@@ -33372,10 +33403,10 @@ data:
     \      # maxLatency is the default maximum latency in milliseconds for batcher
     to wait and collect the batch.\n       \"maxLatency\": \"5000\"\n   }\n \n # ======================================
     AGENT CONFIGURATION ======================================\n # Example\n agent:
-    |-\n   {\n       \"image\" : \"kserve/agent:latest\",\n       \"memoryRequest\":
+    |-\n   {\n       \"image\" : \"kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4\",\n       \"memoryRequest\":
     \"100Mi\",\n       \"memoryLimit\": \"1Gi\",\n       \"cpuRequest\": \"100m\",\n
     \      \"cpuLimit\": \"1\"\n   }\n agent: |-\n   {\n       # image contains the
-    default agent image uri.\n       \"image\" : \"kserve/agent:latest\",\n   \n       #
+    default agent image uri.\n       \"image\" : \"kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4\",\n   \n       #
     memoryRequest is the requests.memory to set for the agent container.\n       \"memoryRequest\":
     \"100Mi\",\n   \n       # memoryLimit is the limits.memory to set for the agent
     container.\n       \"memoryLimit\": \"1Gi\",\n       \n       # cpuRequest is
@@ -33383,13 +33414,13 @@ data:
     \      \n       # cpuLimit is the limits.cpu to set for the agent container.\n
     \      \"cpuLimit\": \"1\"\n   }\n \n # ======================================
     ROUTER CONFIGURATION ======================================\n # Example\n router:
-    |-\n   {\n       \"image\" : \"kserve/router:latest\",\n       \"memoryRequest\":
+    |-\n   {\n       \"image\" : \"kserve/router:v0.17.0@sha256:9e2b2895f82dba9902f0c3d9d6184be9f927059c32a5abce14654b1aa1b7bdf1\",\n       \"memoryRequest\":
     \"100Mi\",\n       \"memoryLimit\": \"1Gi\",\n       \"cpuRequest\": \"100m\",\n
     \      \"cpuLimit\": \"1\",\n       \"headers\": {\n         \"propagate\": []\n
     \      },\n       \"imagePullPolicy\": \"IfNotPresent\",\n       \"imagePullSecrets\":
     [\"docker-secret\"]\n   }\n # router is the implementation of inference graph.\n
     router: |-\n   {\n       # image contains the default router image uri.\n       \"image\"
-    : \"kserve/router:latest\",\n       \n       # memoryRequest is the requests.memory
+    : \"kserve/router:v0.17.0@sha256:9e2b2895f82dba9902f0c3d9d6184be9f927059c32a5abce14654b1aa1b7bdf1\",\n       \n       # memoryRequest is the requests.memory
     to set for the router container.\n       \"memoryRequest\": \"100Mi\",\n       \n
     \      # memoryLimit is the limits.memory to set for the router container.\n       \"memoryLimit\":
     \"1Gi\",\n       \n       # cpuRequest is the requests.cpu to set for the router
@@ -33447,7 +33478,7 @@ data:
     localModel: |-\n   {\n     \"enabled\": false,\n     # jobNamespace specifies
     the namespace where the download job will be created.\n     \"jobNamespace\":
     \"kserve-localmodel-jobs\",\n     # defaultJobImage specifies the default image
-    used for the download job.\n     \"defaultJobImage\" : \"kserve/storage-initializer:latest\",\n
+    used for the download job.\n     \"defaultJobImage\" : \"kserve/storage-initializer:v0.17.0@sha256:2f0c1859bc1eac0504190fb4047a13206e1c26692463b5ccdc382fa694e07db8\",\n
     \    # Kubernetes modifies the filesystem group ID on the attached volume.\n     \"fsGroup\":
     1000,\n     # TTL for the download job after it is finished.\n     \"jobTTLSecondsAfterFinished\":
     3600,\n     # The frequency at which the local model agent reconciles the local
@@ -33456,7 +33487,7 @@ data:
     without isvcs\n     \"disableVolumeManagement\": false\n   }"
   agent: |-
     {
-        "image" : "kserve/agent:latest",
+        "image" : "kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4",
         "memoryRequest": "100Mi",
         "memoryLimit": "1Gi",
         "cpuRequest": "100m",
@@ -33469,7 +33500,7 @@ data:
     }
   batcher: |-
     {
-        "image" : "kserve/agent:latest",
+        "image" : "kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4",
         "memoryRequest": "1Gi",
         "memoryLimit": "1Gi",
         "cpuRequest": "1",
@@ -33529,12 +33560,15 @@ data:
     {
       "enabled": false,
       "jobNamespace": "kserve-localmodel-jobs",
-      "defaultJobImage" : "kserve/storage-initializer:latest",
-      "fsGroup": 1000
+      "defaultJobImage" : "kserve/storage-initializer:v0.17.0@sha256:2f0c1859bc1eac0504190fb4047a13206e1c26692463b5ccdc382fa694e07db8",
+      "fsGroup": 1000,
+      "jobTTLSecondsAfterFinished": 3600,
+      "reconcilationFrequencyInSecs": 60,
+      "disableVolumeManagement": false
     }
   logger: |-
     {
-        "image" : "kserve/agent:latest",
+        "image" : "kserve/agent:v0.17.0@sha256:d3e536676687a35b2c05d8c8b0d09168850f9405521ef3feb42c55e268fc09e4",
         "memoryRequest": "100Mi",
         "memoryLimit": "1Gi",
         "cpuRequest": "100m",
@@ -33560,7 +33594,7 @@ data:
     }
   router: |-
     {
-        "image" : "kserve/router:latest",
+        "image" : "kserve/router:v0.17.0@sha256:9e2b2895f82dba9902f0c3d9d6184be9f927059c32a5abce14654b1aa1b7bdf1",
         "memoryRequest": "100Mi",
         "memoryLimit": "1Gi",
         "cpuRequest": "100m",
@@ -33573,7 +33607,7 @@ data:
     }
   storageInitializer: |-
     {
-        "image" : "kserve/storage-initializer:latest",
+        "image" : "kserve/storage-initializer:v0.17.0@sha256:2f0c1859bc1eac0504190fb4047a13206e1c26692463b5ccdc382fa694e07db8",
         "memoryRequest": "100Mi",
         "memoryLimit": "1Gi",
         "cpuRequest": "100m",
@@ -33693,7 +33727,7 @@ spec:
               fieldPath: metadata.namespace
         - name: SECRET_NAME
           value: kserve-webhook-server-cert
-        image: kserve/kserve-controller:latest
+        image: kserve/kserve-controller:v0.17.0@sha256:354cb134d70b89d9bd6721b8f65203a5d87dfec1ad055037602e28879efaa843
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 5
@@ -33789,6 +33823,34 @@ metadata:
   namespace: kserve
 spec:
   selfSigned: {}
+---
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterStorageContainer
+metadata:
+  name: default
+  namespace: kserve
+spec:
+  container:
+    image: kserve/storage-initializer:v0.17.0@sha256:2f0c1859bc1eac0504190fb4047a13206e1c26692463b5ccdc382fa694e07db8
+    imagePullPolicy: IfNotPresent
+    name: storage-initializer
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1Gi
+      requests:
+        cpu: 100m
+        memory: 100Mi
+  supportedUriFormats:
+  - prefix: gs://
+  - prefix: s3://
+  - prefix: hdfs://
+  - prefix: hf://
+  - prefix: webhdfs://
+  - regex: https://(.+?).blob.core.windows.net/(.+)
+  - regex: https://(.+?).file.core.windows.net/(.+)
+  - regex: https?://(.+)/(.+)
+  workloadType: initContainer
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingWebhookConfiguration

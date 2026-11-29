@@ -1,11 +1,16 @@
 # 004 - Inference Service Lifecycle Management
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
+> Historical record. LiteLLM is excluded from this release; Bifrost is the gateway.
+> References to LiteLLM below describe the old system, not a supported deployment path.
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Implemented
 - **Created:** 2026-01-27
 - **Last modified:** 2026-01-27
 
-> **Status (snapshot 2026-06):** Implemented: KServe in Standard mode, the SGLang ClusterServingRuntime, the InferenceService migration and static LiteLLM endpoints. vLLM serving was added later under `gitops/inference/` (see [012](012-inference-service-directory-restructuring.md)). At archive KEDA was installed but no ScaledObjects were active, and the gpu-watchdog CronJob was suspended, so the idle and max-duration spin-down paths described here were not running. Placement labels were later replaced by [014](014-workload-placement-labels-taints.md).
+> **Status (snapshot 2026-06):** Implemented: KServe in Standard mode, the SGLang ClusterServingRuntime, the InferenceService migration and static LiteLLM endpoints. vLLM serving was added later under `gitops/inference/` (see [012](012-inference-service-directory-restructuring.md)). At archive KEDA was installed but no ScaledObjects were active, and the gpu-watchdog CronJob was suspended, so the idle and max-duration spin-down paths described here were not running. The watchdog and the `just inference-*` recipes are described here but not included in this repository; to start a model, set `minReplicas` in git (see [running-it.md](../running-it.md)). Placement labels were later replaced by [014](014-workload-placement-labels-taints.md).
 
 ## Summary
 
@@ -62,7 +67,7 @@ just inference-status
 # === Inference Services ===
 # sglang-qwen25-7b    Ready    10m
 #   Tailscale: https://sglang-qwen25-7b.tail1234.ts.net
-#   LiteLLM:   model=self-qwen25-7b via http://litellm-dev-tcluster (tailnet)
+#   LiteLLM:   model=self-qwen25-7b via https://litellm.dev.example.com
 #
 # vllm-mistral-7b    Pending  2m (loading model...)
 ```
@@ -74,7 +79,7 @@ Two access patterns:
 | Access Method | Use Case | URL Pattern |
 |----|----|----|
 | **Tailscale** (private) | Local development, direct testing | `https://sglang-qwen25-7b.tail*.ts.net` |
-| **LiteLLM** (gateway, API key, tailnet-only) | Deployed applications, unified API | `http://litellm.litellm.svc:4000/v1/chat/completions` in-cluster |
+| **LiteLLM** (public) | Deployed applications, unified API | `https://litellm.dev.example.com/v1/chat/completions` |
 
 ##### 4. Test Application
 

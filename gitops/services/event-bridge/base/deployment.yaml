@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-bridge
+  labels:
+    app.kubernetes.io/name: event-bridge
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: event-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: event-bridge
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      imagePullSecrets:
+      - name: ghcr-pull
+      containers:
+      - name: event-bridge
+        # No public image exists. Build services/event-bridge and set the tag in the overlay.
+        image: ghcr.io/your-org/event-bridge
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        # The ElastiCache endpoint: `pulumi stack output cache_endpoint` in
+        # infra/tcluster-cloud-persistence.
+        - name: REDIS_ENDPOINT
+          value: "<REDIS_ENDPOINT>"
+        - name: REDIS_PORT
+          value: "6379"
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 3
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 2
+          periodSeconds: 10

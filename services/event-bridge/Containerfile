@@ -1,0 +1,15 @@
+# Base images are pinned by digest (resolved 2026-11-23; golang 1.26.11). The original
+# build used the floating golang:1.26 and distroless static-debian12 tags.
+# GOARCH is arm64 because the cluster's always-on CPU nodes are Graviton; change it,
+# and the Deployment's nodeSelector, for x86.
+FROM docker.io/library/golang:1.26@sha256:4165ee6bf3b7811fd7b40373290405c83d0167dcb87ee5f29c427cdcef45ff8f AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /event-bridge .
+
+FROM gcr.io/distroless/static-debian12@sha256:d75cdd72874d4790092fcb1b058493ecf6bb5bf2b2b897045b00ff01d91843f2
+COPY --from=builder /event-bridge /event-bridge
+EXPOSE 8080
+ENTRYPOINT ["/event-bridge"]

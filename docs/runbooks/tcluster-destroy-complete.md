@@ -1,5 +1,7 @@
 # tcluster Complete Destroy Runbook
 
+> This runbook is kept close to how it was used on the running cluster. The cluster no longer exists; to bring the published tree up or down, follow [running-it.md](../running-it.md) and replace every placeholder first.
+
 Full teardown procedure for the tcluster infrastructure.
 
 ## Overview

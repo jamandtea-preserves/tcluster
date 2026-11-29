@@ -12,8 +12,10 @@ not install a gateway or establish a Phoenix export path.
 
 ## Phoenix: Retained as an Optional Example
 
-Phoenix remains in `gitops/services/phoenix`, with a PostgreSQL database and a private service
-at `http://phoenix-dev-tcluster`. It was not an established part of the team's workflow.
+Phoenix remains in `gitops/examples/phoenix`, with a PostgreSQL database and a private service
+at `http://phoenix-dev-tcluster`. It sits outside the auto-discovered `gitops/services/` tree, so
+ArgoCD does not deploy it unless you apply `gitops/examples/phoenix/application.yaml`. It was
+not an established part of the team's workflow.
 Keeping the manifests does not mean application traces arrive there automatically. Configure
 and validate an explicit application-to-Phoenix export path if you adopt it; this release makes
 no claim that Bifrost exports to Phoenix out of the box.

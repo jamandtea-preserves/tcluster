@@ -4,7 +4,7 @@ Homepage is a private directory of the services in this release. It uses the exi
 `ghcr.io/gethomepage/homepage:v1.11.0` snapshot image and is discovered by the service
 ApplicationSet through `gitops/services/homepage/overlays/dev`.
 
-The example links to Bifrost, Phoenix, MLflow, ArgoCD and Argo Workflows using their example
+The example links to Bifrost, MLflow, ArgoCD and Argo Workflows using their example
 MagicDNS names. Replace those names for your own tailnet and remove links to services you
 choose not to run.
 

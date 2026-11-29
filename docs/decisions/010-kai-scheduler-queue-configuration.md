@@ -1,5 +1,7 @@
 # 010 - KAI Scheduler Queue Configuration
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Superseded
 - **Created:** 2026-03-19
@@ -157,7 +159,7 @@ Preemption cascade: `prod-serving` > `dev-serving` > `batch-training`. KAI's bui
 
 ### Training protection
 
-`preemptMinRuntime: 2h` on the `training` queue. A LoRA job under two hours old can be preempted, because restarting early is cheap. A job past two hours is protected, so we do not lose hours of work near the end. Typical LoRA jobs ran 1-6 hours on under 500 images.
+`preemptMinRuntime: 2h` on the `training` queue. A LoRA job under two hours old can be preempted, because restarting early is cheap. A job past two hours is protected, so we do not lose hours of work near the end. Typical LoRA job duration: 1-6 hours on under 500 images.
 
 ### What each GPU workload needs
 

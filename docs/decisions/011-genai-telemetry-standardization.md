@@ -1,5 +1,7 @@
 # 011 - GenAI Telemetry Standardization - OTel Semantic Conventions
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 > Historical record. LiteLLM is excluded from this release; Bifrost is the gateway.
 > References to LiteLLM below describe the old system, not a supported deployment path.
 
@@ -8,7 +10,7 @@
 - **Created:** 2026-03-26
 - **Last modified:** 2026-03-26
 
-> **Status (snapshot 2026-06; OTel GenAI spec status as of 2026-03):** The OTel GenAI conventions have moved on since this was written; check the current spec before copying names. Implemented in code, though the task markers below were not updated: the Alloy relabeling for Bifrost duration histograms (in `tcluster-cluster-monitoring`) and the GenAI Overview dashboard (`observability/dashboards/genai-overview.json`). Not done: the SGLang `--otlp-traces-endpoint` fix found in TC-011-04.
+> **Status (snapshot 2026-06; OTel GenAI spec status as of 2026-03):** The OTel GenAI conventions have moved on since this was written; check the current spec before copying names. Implemented in code: the Alloy relabeling for Bifrost duration histograms (in `tcluster-cluster-monitoring`) and the GenAI Overview dashboard (`observability/dashboards/genai-overview.json`). Not done: the SGLang `--otlp-traces-endpoint` fix found in TC-011-04.
 
 ## Summary
 
@@ -424,13 +426,13 @@ Existing per-service dashboards (Bifrost Gateway, LLM Gateway) remain for deep-d
 
 ## Tasks
 
-Implementation tasks for normalization. Task list frozen at archive; see the status banner for which open items were in fact done in code.
+Implementation tasks for normalization. Task list frozen at archive. TC-011-02 and TC-011-03 were marked done during release preparation, to match the code; their close dates were not recorded.
 
 ### TODO [TC-011-01] Fix vLLM inconsistent metric exposure
 
 Add missing metrics port to `vllm-deepseek-r1-14b` and `vllm-mistral-small-24b` tailscale-service manifests. Currently only 3 of 5 vLLM services expose metrics.
 
-### TODO [TC-011-02] Alloy relabeling for Bifrost duration histograms
+### DONE [TC-011-02] Alloy relabeling for Bifrost duration histograms
 
 Add `otelcol.processor.transform` rules to the Alloy pipeline (in `tcluster-cluster-monitoring` Pulumi component) to produce `gen_ai.*` metrics from Bifrost duration histograms only (per Question 1 decision — type must match):
 
@@ -440,7 +442,7 @@ Add `otelcol.processor.transform` rules to the Alloy pipeline (in `tcluster-clus
 
 Token counters (`bifrost_{input,output}_tokens_total`) stay as `bifrost_*` — the spec requires Histogram type which can't be produced from counters via relabeling. Keep original `bifrost_*` metrics intact alongside normalized names.
 
-### TODO [TC-011-03] Build unified GenAI Overview dashboard
+### DONE [TC-011-03] Build unified GenAI Overview dashboard
 
 Create a new Grafana dashboard in `observability/dashboards/` that queries only `gen_ai.client.*` metrics. Should work across both LiteLLM and Bifrost (after relabeling). Panels: request rate, latency percentiles, token usage, TTFT, error rate.
 

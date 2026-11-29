@@ -101,6 +101,12 @@ changed layers rebuild. The first build is slow; later builds are fast.
 | Placement | x86 (`amd64`) nodes, pinned to the cache volume's availability zone |
 | Rollout | `Recreate`, because BuildKit holds a lock on the cache volume |
 
+BuildKit runs privileged because the rootless image could not run Nix builds: inside its user
+namespace, Nix's build users cannot `chmod` root-owned files, and disabling build users trips
+Nix's `/homeless-shelter` purity check instead. The cost is that anyone who can reach the
+daemon and submit a build has root on the node. The daemon has no tailnet hostname or public
+route; if your builds do not need Nix, use the `-rootless` image.
+
 The zone pin exists because EBS volumes live in one availability zone. If the pin becomes a
 problem, move the cache to EFS. `docs/runbooks/` has the details.
 

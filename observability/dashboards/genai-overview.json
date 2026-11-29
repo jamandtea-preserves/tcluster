@@ -10,7 +10,7 @@
   "title": "GenAI Overview",
   "uid": "genai-overview",
   "tags": ["gen-ai", "overview"],
-  "description": "Unified view across all GenAI proxies (LiteLLM + Bifrost) using OTel GenAI semconv metrics. See design doc 011.",
+  "description": "Unified view across GenAI proxies using OTel GenAI semconv metrics. Bifrost is the shipped gateway. See design doc 011.",
   "schemaVersion": 39,
   "version": 1,
   "panels": [
@@ -58,7 +58,7 @@
     },
     {
       "title": "Token Usage by Model",
-      "description": "Input and output token rate. Currently LiteLLM only — Bifrost token counters can't be type-converted to match the spec Histogram.",
+      "description": "Input and output token rate from emitters of the spec gen_ai_client_token_usage Histogram. Empty with Bifrost alone: its token counters can't be type-converted to match the spec. See the Bifrost Gateway dashboard for its token panels.",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "targets": [
@@ -79,18 +79,10 @@
     },
     {
       "title": "Time to First Token P50/P95",
-      "description": "TTFT from both proxies. LiteLLM emits gen_ai_client_response_*, Bifrost is normalized to gen_ai_server_*.",
+      "description": "TTFT. Bifrost is normalized to gen_ai_server_*.",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "targets": [
-        {
-          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_client_response_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
-          "legendFormat": "p50 {{gen_ai_request_model}} (litellm)"
-        },
-        {
-          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_client_response_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
-          "legendFormat": "p95 {{gen_ai_request_model}} (litellm)"
-        },
         {
           "expr": "histogram_quantile(0.50, sum(rate(gen_ai_server_time_to_first_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
           "legendFormat": "p50 {{gen_ai_request_model}} (bifrost)"
@@ -108,18 +100,10 @@
     },
     {
       "title": "Time per Output Token P50/P95",
-      "description": "Inter-token latency from both proxies.",
+      "description": "Inter-token latency. Bifrost is normalized to gen_ai_server_*.",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
       "targets": [
-        {
-          "expr": "histogram_quantile(0.50, sum(rate(gen_ai_client_response_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
-          "legendFormat": "p50 {{gen_ai_request_model}} (litellm)"
-        },
-        {
-          "expr": "histogram_quantile(0.95, sum(rate(gen_ai_client_response_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
-          "legendFormat": "p95 {{gen_ai_request_model}} (litellm)"
-        },
         {
           "expr": "histogram_quantile(0.50, sum(rate(gen_ai_server_time_per_output_token_seconds_bucket[5m])) by (le, gen_ai_request_model))",
           "legendFormat": "p50 {{gen_ai_request_model}} (bifrost)"

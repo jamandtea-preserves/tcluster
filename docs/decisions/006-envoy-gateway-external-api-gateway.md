@@ -1,5 +1,7 @@
 # 006 - Envoy Gateway as External API Gateway
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Accepted
 - **Created:** 2026-01-30
@@ -71,13 +73,17 @@ Research (TC-006-01) found a fourth option that made A-C unnecessary: Envoy Gate
 
 ### The pattern: auth on every public route
 
-The cluster's access policy is that admin UIs and model endpoints are reachable only on the tailnet, and the only public routes are gateway routes with authentication. For this gateway that means:
+The cluster's access policy is that admin UIs and model endpoints are reachable only on the tailnet, and the only public routes are gateway routes with authentication.
+
+What ran was simpler than what we recommend. There was one shared gateway key: the `gateway-api-key` Secret, synced from Pulumi ESC, holds a single entry with the client ID `default`. No route had a rate limit. The SigV4 proxy's IRSA role allowed `bedrock:InvokeModel`, `InvokeModelWithResponseStream`, `Converse` and `ConverseStream` on all resources (`Resource: "*"`). The SecurityPolicy named each route in `targetRefs`.
+
+The points below are recommendations added for publication, not a description of what ran:
 
 - **Attach the SecurityPolicy to every route**, and check it whenever a route is added. A route outside the policy's `targetRefs` is an open, credential-injecting proxy to a paid API. A policy attached to the Gateway, with route-level exceptions only where needed, fails closed.
-- **One key per client**, not one shared key. `apiKeyAuth` reads a Secret whose keys are client IDs and whose values are API keys, so per-client keys cost one line each. A leaked key can then be revoked without touching every other client, and logs show who called what.
+- **One key per client**, not the one shared key we used. `apiKeyAuth` reads a Secret whose keys are client IDs and whose values are API keys, so per-client keys cost one line each. A leaked key can then be revoked without touching every other client, and logs show who called what.
 - **Rotate keys** on a schedule and when a client goes away.
 - **Rate-limit** each route with a `BackendTrafficPolicy`, so a leaked key cannot run up an unbounded bill.
-- **Scope the IRSA role** to `bedrock:InvokeModel` on the models the route needs, not `bedrock:*` on `*`.
+- **Scope the IRSA role** to `bedrock:InvokeModel` on the models the route needs, not invoke on `*` as ours was.
 
 ### Worked example: Bedrock
 
@@ -130,7 +136,7 @@ spec:
     credentialRefs:
     - group: ""
       kind: Secret
-      name: gateway-api-key     # one entry per client: <client-id>: <api-key>
+      name: gateway-api-key
     extractFrom:
     - headers:
       - X-API-Key

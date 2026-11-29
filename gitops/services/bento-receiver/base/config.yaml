@@ -1,0 +1,46 @@
+# Bento pipeline: Redis Streams -> S3, as newline-delimited JSON partitioned by source and date.
+# REDIS_ENDPOINT and EVENTS_BUCKET come from the Deployment's environment.
+input:
+  redis_streams:
+    url: "redis://${REDIS_ENDPOINT}:6379"
+    body_key: data
+    streams:
+      - "jobs:events"     # written directly by in-cluster producers
+      - "events:ingest"   # written by event-bridge from HTTP
+    consumer_group: bento-s3
+    client_id: "${HOSTNAME}"
+    start_from_oldest: true
+    commit_period: 1s
+    limit: 100
+
+pipeline:
+  processors:
+    - mapping: |
+        root = content().parse_json()
+        root.received_at = now()
+        root.partition = if root.timestamp != null {
+          root.timestamp.ts_parse("2006-01-02T15:04:05.999999999Z07:00").ts_format("2006/01/02")
+        } else {
+          now().ts_format("2006/01/02")
+        }
+        meta source = root.source
+        meta partition = root.partition
+
+output:
+  retry:
+    max_retries: 3
+    backoff:
+      initial_interval: 1s
+      max_interval: 5s
+    output:
+      aws_s3:
+        bucket: "${EVENTS_BUCKET}"
+        path: '${! @source }/${! @partition }/${! uuid_v4() }.ndjson'
+        batching:
+          count: 50
+          period: 5s
+          processors:
+            - group_by_value:
+                value: '${! @source }'
+            - archive:
+                format: lines

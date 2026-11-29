@@ -20,7 +20,7 @@ takes.
 - Grafana Alloy shipping metrics, logs and traces (Grafana Cloud in our setup), plus DCGM GPU
   metrics.
 - Argo Workflows, ArgoCD syncing `gitops/`, and the shared services in `gitops/services/`
-  (LLM gateways, Phoenix, MLflow, BuildKit).
+  (the Bifrost LLM gateway, MLflow, BuildKit).
 
 ## What You Need First
 
@@ -31,8 +31,9 @@ takes.
   handled secrets; you can substitute stack config secrets.
 - **A Tailscale tailnet** with an OAuth client for the Kubernetes operator.
 - **A domain** you can delegate a subdomain of to Route 53.
-- **Optional:** Grafana Cloud (or your own Prometheus/Loki/Tempo), a GitHub token for ArgoCD to
-  read your fork.
+- **A GitHub token** with read access to your fork. The `cluster-gitops` stack requires
+  `github_token` and gives it to ArgoCD as the repository credential, even for a public fork.
+- **Optional:** Grafana Cloud (or your own Prometheus/Loki/Tempo).
 - **Tools**: Nix and direnv, or the tools listed in `deps.toml` installed by hand
   (see [nix.md](nix.md)).
 
@@ -48,16 +49,25 @@ takes.
    - `cluster-core`: your AWS principals (`access_entries`), node groups and instance types,
      availability zones that offer your GPU types.
    - `cluster-platform`: ACME email, which networking parts to enable.
-   - `cluster-gitops`: your fork's URL, GitHub org and bot user.
+   - `cluster-gitops`: your fork's URL, GitHub org and bot user, plus the `argocd_admin_password`
+     and `github_token` secrets.
    - every stack: `your-org/...` stack references.
 3. **Secrets.** Create the ESC environments described in [pulumi.md](pulumi.md)
    (`<org>/tcluster/default` and `<org>/tcluster/dev`), or set the same values with
    `pulumi config set --secret`. The `ExternalSecret` manifests under `gitops/` list the key
    paths each service expects.
 4. **Placeholders.** Search the tree for `example.com`, `your-org`, `example-tcluster-`
-   (bucket names) and `<ACCOUNT_ID>` (IRSA role annotations) and replace them.
+   (bucket names), `<ACCOUNT_ID>` (IRSA role annotations) and `<REDIS_ENDPOINT>` (the event
+   pipeline; known only after `cloud-persistence` is up) and replace them.
+5. **Build event-bridge**, or delete `gitops/services/event-bridge/overlays/dev`. No image is
+   published for it; see `services/event-bridge/README.md`.
 
 ## Bring It Up
+
+The EKS API server endpoint is public as well as private (`endpoint_public_access=True` in
+`infra/components/tcluster-cluster-eks`), with no CIDR restriction; IAM authentication is the
+only gate. Services are tailnet-only, but the Kubernetes API is not. Restrict
+`public_access_cidrs` or turn the public endpoint off if you can reach the VPC another way.
 
 In this order; each stack reads the one before it. Times are what we saw.
 

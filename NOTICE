@@ -8,5 +8,6 @@ team, with Claude Code.
 This product includes third-party material:
 
 - gitops/platform/kserve/kserve-standalone.yaml: KServe manifests generated from
-  https://github.com/kserve/kserve (config/overlays/standalone), Copyright The
+  https://github.com/kserve/kserve at v0.17.0 (config/overlays/standalone/kserve),
+  with image references pinned to the v0.17.0 release images by digest, Copyright The
   KServe Authors, Apache License 2.0.

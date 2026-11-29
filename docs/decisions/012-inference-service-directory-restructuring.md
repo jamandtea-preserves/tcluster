@@ -1,11 +1,13 @@
 # 012 - Inference Service Directory Restructuring
 
+> **About this record.** People and AI coding agents wrote this together while the cluster was in use. Not every claim in it was checked, and not every proposal an agent made was acted on. We publish it to show how we worked with AI to design and run the cluster in early 2026, not to recommend its specific decisions. See [how to read these records](README.md#how-to-read-these-records).
+
 - **Author:** tcluster maintainers (with Claude Code)
 - **Status:** Implemented
 - **Created:** 2026-03-28
 - **Last modified:** 2026-03-28
 
-> **Status (snapshot 2026-06):** Implemented: TC-012-01 to 05, i.e. `gitops/inference/` with per-engine SGLang and vLLM bases, per-model overlays and the `inference-services` ApplicationSet. The TODO markers below were never updated to match. The published tree keeps two example models per engine (`qwen35-9b`, `qwen35-27b`); the other models listed here were trimmed for the release. `repoURL` is shown as `your-org`: point it at your fork of [the public repo](https://github.com/jamandtea-preserves/tcluster).
+> **Status (snapshot 2026-06):** Implemented: TC-012-01 to 05, i.e. `gitops/inference/` with per-engine SGLang and vLLM bases, per-model overlays and the `inference-services` ApplicationSet. The published tree keeps two example models per engine (`qwen35-9b`, `qwen35-27b`); the other models listed here were trimmed for the release. `repoURL` is shown as `your-org`: point it at your fork of [the public repo](https://github.com/jamandtea-preserves/tcluster).
 
 ## Summary
 
@@ -297,25 +299,25 @@ To minimize downtime for the always-on model:
 
 ## Tasks
 
-Task list frozen at archive. The restructure (TC-012-01 to 05) was done, though the markers were not updated; the guide (TC-012-06) was not written, and this doc's "How to Add" sections stand in for it.
+Task list frozen at archive. The restructure (TC-012-01 to 05) was done; its markers were set to done during release preparation, without close dates. The guide (TC-012-06) was not written, and this doc's "How to Add" sections stand in for it.
 
-### TODO [TC-012-01] Create SGLang engine base
+### DONE [TC-012-01] Create SGLang engine base
 
 Create `gitops/inference/sglang/base/` with the shared InferenceService template, Tailscale service template, and kustomization. Extract common fields from the existing `gitops/services/sglang-qwen35-27b/` as the reference implementation.
 
-### TODO [TC-012-02] Create per-model SGLang overlays
+### DONE [TC-012-02] Create per-model SGLang overlays
 
 Create overlay directories for all 6 SGLang models under `gitops/inference/sglang/`. Each should be a single `kustomization.yaml` with patches for model-specific fields. Verify with `kustomize build` that output matches current manifests.
 
-### TODO [TC-012-03] Create vLLM engine base and overlays
+### DONE [TC-012-03] Create vLLM engine base and overlays
 
 Same as TC-012-01 and TC-012-02 but for vLLM. Create `gitops/inference/vllm/base/` and 5 model overlay directories.
 
-### TODO [TC-012-04] Create inference-services ApplicationSet
+### DONE [TC-012-04] Create inference-services ApplicationSet
 
 Create `gitops/clusters/dev/inference-services.yaml` with a git generator that discovers `gitops/inference/{engine}/{model}` directories. Deploy and verify it creates the expected Applications.
 
-### TODO [TC-012-05] Migrate and remove old service directories
+### DONE [TC-012-05] Migrate and remove old service directories
 
 Remove `gitops/services/sglang-*/` and `gitops/services/vllm-*/` directories. Handle the running `sglang-qwen35-27b` migration with minimal downtime. Update any references (homepage, LiteLLM config, docs).
 

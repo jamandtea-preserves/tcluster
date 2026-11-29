@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 596" width="1000" height="596" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">tcluster layers</title>
+<desc id="d">Seven layers, bottom to top: Cloud, Cluster, Platform and Delivery are built by Pulumi; Shared AI services, Agents and workflows, and Applications are deployed from git by ArgoCD. A Nix toolchain, Pulumi ESC secrets and coding agents span all layers.</desc>
+<rect width="1000" height="596" fill="#ffffff"/>
+<text x="20" y="38" font-size="22" font-weight="bold" fill="#1a1a1a">tcluster layers</text>
+<text x="20" y="62" font-size="14" fill="#555">Each layer builds on the ones below it. Snapshot, June 2026.</text>
+<rect x="170" y="92" width="600" height="54" rx="6" fill="#ffffff" stroke="#326ce5" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="186" y="114" font-size="15" font-weight="bold" fill="#1a1a1a">Applications</text>
+<text x="186" y="134" font-size="12.5" fill="#1a1a1a">Image-generation platform (published separately), your services</text>
+<rect x="170" y="154" width="600" height="54" rx="6" fill="#e8effc" stroke="#326ce5" stroke-width="2"/>
+<text x="186" y="176" font-size="15" font-weight="bold" fill="#1a1a1a">Agents and workflows</text>
+<text x="186" y="196" font-size="12.5" fill="#1a1a1a">Agent workspaces (JamBot with schmux; not included), Argo Workflows jobs</text>
+<rect x="170" y="216" width="600" height="54" rx="6" fill="#e8effc" stroke="#326ce5" stroke-width="2"/>
+<text x="186" y="238" font-size="15" font-weight="bold" fill="#1a1a1a">Shared AI services</text>
+<text x="186" y="258" font-size="12.5" fill="#1a1a1a">SGLang and vLLM on KServe, Bifrost, MLflow, event pipeline, BuildKit, Homepage</text>
+<rect x="170" y="278" width="600" height="54" rx="6" fill="#326ce5" stroke="#326ce5" stroke-width="2"/>
+<text x="186" y="300" font-size="15" font-weight="bold" fill="#ffffff">Delivery</text>
+<text x="186" y="320" font-size="12.5" fill="#ffffff">ArgoCD: add a directory to gitops/, push, it deploys</text>
+<rect x="170" y="340" width="600" height="54" rx="6" fill="#326ce5" stroke="#326ce5" stroke-width="2"/>
+<text x="186" y="362" font-size="15" font-weight="bold" fill="#ffffff">Platform</text>
+<text x="186" y="382" font-size="12.5" fill="#ffffff">Tailscale, Envoy Gateway, External Secrets, Grafana Alloy, KServe, KEDA, Argo Workflows</text>
+<rect x="170" y="402" width="600" height="54" rx="6" fill="#326ce5" stroke="#326ce5" stroke-width="2"/>
+<text x="186" y="424" font-size="15" font-weight="bold" fill="#ffffff">Cluster</text>
+<text x="186" y="444" font-size="12.5" fill="#ffffff">EKS, CPU and GPU node groups, GPU Operator, KAI Scheduler, Cluster Autoscaler</text>
+<rect x="170" y="464" width="600" height="54" rx="6" fill="#fff6e6" stroke="#f59f00" stroke-width="2"/>
+<text x="186" y="486" font-size="15" font-weight="bold" fill="#1a1a1a">Cloud (AWS)</text>
+<text x="186" y="506" font-size="12.5" fill="#1a1a1a">VPC and DNS, ECR, EFS, Aurora, ElastiCache, S3, Bedrock</text>
+<path d="M164,96 H156 V266 H164" fill="none" stroke="#555" stroke-width="1.5"/>
+<text x="148" y="177.0" font-size="13" font-weight="bold" fill="#333" text-anchor="end">From git</text>
+<text x="148" y="195.0" font-size="12" fill="#555" text-anchor="end">synced by ArgoCD</text>
+<path d="M164,282 H156 V514 H164" fill="none" stroke="#555" stroke-width="1.5"/>
+<text x="148" y="394.0" font-size="13" font-weight="bold" fill="#333" text-anchor="end">Pulumi</text>
+<text x="148" y="412.0" font-size="12" fill="#555" text-anchor="end">five stacks, in order</text>
+<rect x="794" y="92" width="186" height="426" rx="6" fill="#f2f2f0" stroke="#999" stroke-width="2"/>
+<text x="887.0" y="132" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Across every layer</text>
+<text x="887.0" y="162" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Nix flake</text>
+<text x="887.0" y="182" font-size="12.5" fill="#1a1a1a" text-anchor="middle">one toolchain for</text>
+<text x="887.0" y="202" font-size="12.5" fill="#1a1a1a" text-anchor="middle">people and agents</text>
+<text x="887.0" y="232" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Pulumi ESC</text>
+<text x="887.0" y="252" font-size="12.5" fill="#1a1a1a" text-anchor="middle">the one secret store</text>
+<text x="887.0" y="282" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Coding agents</text>
+<text x="887.0" y="302" font-size="12.5" fill="#1a1a1a" text-anchor="middle">built and operated it</text>
+<text x="887.0" y="332" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Grafana Cloud</text>
+<text x="887.0" y="352" font-size="12.5" fill="#1a1a1a" text-anchor="middle">metrics, logs, traces</text>
+<rect x="170" y="556" width="22" height="14" rx="3" fill="#326ce5" stroke="#326ce5" stroke-width="2"/>
+<text x="200" y="568" font-size="13" fill="#333">Built by Pulumi</text>
+<rect x="340" y="556" width="22" height="14" rx="3" fill="#e8effc" stroke="#326ce5" stroke-width="2"/>
+<text x="370" y="568" font-size="13" fill="#333">Deployed from git</text>
+<rect x="510" y="556" width="22" height="14" rx="3" fill="#ffffff" stroke="#326ce5" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="540" y="568" font-size="13" fill="#333">Built on the cluster</text>
+<rect x="680" y="556" width="22" height="14" rx="3" fill="#fff6e6" stroke="#f59f00" stroke-width="2"/>
+<text x="710" y="568" font-size="13" fill="#333">Managed AWS services</text>
+</svg>

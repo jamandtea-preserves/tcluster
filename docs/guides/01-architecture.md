@@ -2,7 +2,8 @@
 
 > **Pre-design-014 snapshot:** describes the all-spot g6e tier and the deprecated `node.jamandtea.net/node-type` label. The GPU watchdog was suspended at archive. See the [capacity timeline](../timeline.md) and [design 014](../decisions/014-workload-placement-labels-taints.md).
 
-This guide explains the tcluster infrastructure architecture and how the pieces fit together.
+This guide explains the Pulumi layers of tcluster and how the pieces fit together. For all seven
+layers, including what is deployed from git, see [How It's Built](../../README.md#how-its-built).
 
 ## Overview
 
@@ -192,10 +193,10 @@ gitops/
 ├── platform/                         # Platform manifests (KServe runtimes)
 │   ├── kserve/                       # KServe standalone manifests
 │   └── kserve-runtimes/              # ClusterServingRuntimes (SGLang)
-└── services/                         # Application services
-    ├── sglang-qwen25-7b/              # GPU inference (KServe)
+├── inference/                        # One overlay per model, per engine (SGLang, vLLM)
+└── services/                         # Shared services
     ├── bifrost/                      # LLM gateway
-    └── whoami/                       # Diagnostics service
+    └── ...                           # MLflow, Argo Workflows, event pipeline, BuildKit, Homepage
 ```
 
 ## Cost Structure
@@ -237,4 +238,5 @@ ARM nodes provide ~20% savings over equivalent x86.
 - [Accessing Services](05-accessing-services.md) - ArgoCD, Tailscale, kubectl
 - [Observability](07-observability.md) - optional Phoenix, gateway telemetry, inference metrics
 - [Model Cache](08-model-cache.md) - EFS shared model cache
+- [Event Pipeline](14-event-pipeline.md) - HTTP and Redis Streams to S3, through Bento
 - [Design 014](../decisions/014-workload-placement-labels-taints.md) - Current node labels, taints and scheduling scheme

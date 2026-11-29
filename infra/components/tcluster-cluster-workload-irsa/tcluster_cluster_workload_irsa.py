@@ -1,3 +1,5 @@
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 """
 TCLUSTER Workload IRSA - IAM Roles for Service Accounts
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Jam & Tea Studios, Inc.
+# SPDX-License-Identifier: Apache-2.0
 """
 tcluster Cluster Foundations Component
 

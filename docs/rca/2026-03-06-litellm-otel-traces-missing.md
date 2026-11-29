@@ -1,5 +1,7 @@
 # RCA: LiteLLM OTEL Traces & Metrics Not Reaching Grafana Cloud
 
+> **About this write-up.** People and AI coding agents wrote this together, at the time of the incident. Not every claim in it was checked, including claims about how other projects behave, and not every follow-up it proposes was carried out. We publish it to show how we worked with AI to diagnose and run the cluster in early 2026, not as a verified account of root cause.
+
 > Historical record. LiteLLM is excluded from this release; Bifrost is the gateway.
 > References to LiteLLM below describe the old system, not a supported deployment path.
 

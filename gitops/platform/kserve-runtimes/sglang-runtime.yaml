@@ -23,7 +23,10 @@ spec:
     - v1  # OpenAI-compatible API
   containers:
     - name: kserve-container
-      image: lmsysorg/sglang:dev  # nightly; needed for Qwen 3.5 support (pre v0.5.10)
+      # The June 2026 cluster ran the floating `dev` nightly for Qwen 3.5 support (pre v0.5.10).
+      # Pinned for release to the first tagged version with that support, by digest
+      # (resolved 2026-11-23). The original team did not run this exact build.
+      image: lmsysorg/sglang:v0.5.10@sha256:f3558f08ca2b8c6148049767334538413efa00a73c0419f5b122b546bc0e2f23
       command:
         - python3
         - -m

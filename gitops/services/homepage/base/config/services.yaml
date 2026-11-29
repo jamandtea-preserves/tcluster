@@ -4,9 +4,6 @@
   - Bifrost:
       href: http://bifrost-dev-tcluster
       description: LLM gateway and administrative dashboard
-  - Phoenix:
-      href: http://phoenix-dev-tcluster
-      description: Optional tracing example; configure your own trace export
   - MLflow:
       href: http://mlflow-dev-tcluster
       description: Experiment tracking

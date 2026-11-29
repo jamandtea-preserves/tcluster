@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: event-bridge
+  labels:
+    app.kubernetes.io/name: event-bridge
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: event-bridge
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
