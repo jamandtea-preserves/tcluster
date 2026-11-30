@@ -73,7 +73,7 @@ environment; the versions here are not current deployment recommendations. See
 | Event pipeline | HTTP or direct writes to [Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/), batched to S3 by [Bento](https://github.com/warpstreamlabs/bento), queried with [DuckDB](https://github.com/duckdb/duckdb) | `services/event-bridge/`, `gitops/services/bento-receiver/`, [guide 14](docs/guides/14-event-pipeline.md) |
 | Running your own services | Add a directory and push: private tailnet hostname, secrets from Pulumi ESC, public routes through [Envoy Gateway](https://github.com/envoyproxy/gateway) with auth, in-cluster image builds | [app contract](docs/app-contract.md), [gitops/README.md](gitops/README.md), guides [05](docs/guides/05-accessing-services.md), [06](docs/guides/06-external-api-gateway.md), [11](docs/guides/11-container-registries.md), [13](docs/guides/13-dynamic-workloads.md) |
 | Observability | [Grafana Alloy](https://github.com/grafana/alloy) for metrics, logs and traces; dashboards for GPUs, scheduling, inference and the gateway | `observability/dashboards/`, [guide 07](docs/guides/07-observability.md) |
-| Image generation | A [ComfyUI](https://github.com/Comfy-Org/ComfyUI) platform that creates GPU pools at runtime | Published separately; see [Building Applications on It](#building-applications-on-it) |
+| Image generation | A [ComfyUI](https://github.com/Comfy-Org/ComfyUI) platform that creates GPU pools at runtime | Published separately as [tcluster-art](https://github.com/jamandtea-preserves/tcluster-art); see [Building Applications on It](#building-applications-on-it) |
 
 ## How It's Built
 
@@ -105,8 +105,10 @@ in [docs/distribution.md](docs/distribution.md).
 [docs/app-contract.md](docs/app-contract.md) lists what an application on tcluster can assume:
 GPU nodes, hardware selection by VRAM, fair sharing, a shared model cache, workspace volumes,
 object storage, Argo Workflows, secrets, private and public routes. Our image-generation platform
-was built this way; it is published separately as an example of an application on this
-distribution.
+was built this way; it is published separately as
+[tcluster-art](https://github.com/jamandtea-preserves/tcluster-art), an example of an application
+on this distribution. Its [deployment guide](https://github.com/jamandtea-preserves/tcluster-art/blob/main/docs/deploying.md#why-build-it-on-a-cluster-like-tcluster)
+says which parts of this contract it used and what having them made easier.
 
 ## Repository Map
 
