@@ -1,7 +1,7 @@
 # Snapshot Versions and Deployment Updates
 
 This is a source snapshot of the cluster as it stood in June 2026, with release preparation
-changes made in October 2026. It preserves the design and operating record. It is not a current
+changes made in October and November 2026. It preserves the design and operating record. It is not a current
 version recommendation or certification that the whole stack works together today.
 
 ## Why Keep the Snapshot
@@ -44,6 +44,31 @@ are now pinned to the nearest tagged releases; two settings still need an explic
 | `infra/tcluster-cluster-core/` | Supply an explicit supported Kubernetes version in your stack configuration. |
 
 The pinned builds are substitutes, named as such. They are not the tested historical system.
+
+## Known Vulnerabilities in the Pinned Dependencies
+
+When it was published (November 2026), GitHub's dependency scanning reported 57 known
+vulnerabilities in this repository. All of them are in the Python lockfiles (`uv.lock`) of the
+five Pulumi stacks under `infra/`: the libraries Pulumi uses on the operator's machine, not software
+deployed into the cluster.
+
+| Severity | Alerts | What |
+|---|---|---|
+| Critical | 3 (one advisory, in three stacks) | `certifi` 2026.2.25 bundles emSign root certificates whose intermediate CA keys were compromised ([GHSA-6q48-6c7w-9gw2](https://github.com/advisories/GHSA-6q48-6c7w-9gw2)). A program that trusts this bundle could accept a forged certificate, for example for the AWS or Pulumi Cloud endpoints a stack talks to. Fixed in 2026.10.18 |
+| High | 14 | `urllib3` 2.6.3, four advisories (fixed in 2.8.0); `protobuf` 5.29.5 in the two cloud stacks (fixed in 5.29.6) |
+| Moderate and low | 40 | `pip`, `opentelemetry-api`, `idna`, `requests`, `urllib3` |
+
+Before running any stack, update its lockfile and preview the result:
+
+```bash
+cd infra/<stack>
+uv lock --upgrade-package certifi --upgrade-package urllib3 --upgrade-package protobuf
+pulumi preview
+```
+
+`uv lock --upgrade` updates everything instead. The scan does not cover container images or Helm
+charts, which make up most of what would run in the cluster. Scan those too, with a tool such as
+[Trivy](https://github.com/aquasecurity/trivy), before deploying anything.
 
 ## Release Preparation Changes
 
